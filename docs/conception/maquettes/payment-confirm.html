@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirmer la remise — Relais Diaspora</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-page="payment-confirm" data-title="Confirmer la remise" data-back="payment.html">
+<div class="app">
+  <div class="main">
+    <div class="card" style="text-align:center;padding:28px 20px">
+      <div style="font-size:48px" aria-hidden="true">🔑</div>
+      <h1 style="font-size:18px;margin:8px 0">Saisissez le code de remise</h1>
+      <p style="color:var(--text-muted);margin:0 0 4px">L'intervenant vous l'a donné à la fin de la mission.</p>
+      <p style="font-size:12.5px;color:var(--text-muted)">Code à usage unique · expire dans 48 h</p>
+    </div>
+
+    <form style="display:flex;flex-direction:column;gap:16px" novalidate>
+      <div class="field">
+        <label for="code" class="required">Code de remise (6 chiffres)</label>
+        <input id="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+               autocomplete="one-time-code" placeholder="••••••" style="text-align:center;font-size:28px;letter-spacing:8px;font-weight:700">
+      </div>
+      <button class="btn btn-primary" type="submit">Valider la remise</button>
+    </form>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px">Et ensuite ?</h3>
+      <ol style="margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px">
+        <li>Vous confirmez avoir reçu le travail ✅</li>
+        <li>L'intervenant confirme la réception de son paiement ⏳</li>
+        <li>Clôture automatique + reçu généré 🧾</li>
+      </ol>
+    </div>
+  </div>
+</div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

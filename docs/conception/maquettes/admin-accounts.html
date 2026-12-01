@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation comptes — Relais Diaspora</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-page="admin-accounts" data-title="Comptes intervenants" data-back="admin.html">
+<div class="app">
+  <div class="main">
+    <div class="notice info">🔍 Chaque intervenant doit fournir une pièce d'identité. La validation est exigée avant la première offre.</div>
+    <div class="card" style="padding:0">
+      <div class="list-row" style="align-items:flex-start">
+        <span class="avatar" aria-hidden="true">K</span>
+        <div class="grow">
+          <div class="t">Koffi_D <span class="badge badge-info">En attente</span></div>
+          <div class="s">Pièce : CNI recto/verso · Téléversement : hier</div>
+          <div class="actions" style="display:flex;gap:6px;margin-top:8px">
+            <button class="btn btn-sm btn-primary" type="button">Approuver</button>
+            <button class="btn btn-sm btn-outline" type="button">Rejeter</button>
+          </div>
+        </div>
+      </div>
+      <div class="list-row" style="align-items:flex-start">
+        <span class="avatar avatar-dark" aria-hidden="true">S</span>
+        <div class="grow">
+          <div class="t">Serge_Bricol <span class="badge badge-warning">À vérifier</span></div>
+          <div class="s">Pièce floue — demande de re-téléversement envoyée</div>
+          <div class="actions" style="display:flex;gap:6px;margin-top:8px">
+            <button class="btn btn-sm btn-primary" type="button">Approuver</button>
+            <button class="btn btn-sm btn-outline" type="button">Rejeter</button>
+          </div>
+        </div>
+      </div>
+      <div class="list-row" style="align-items:flex-start">
+        <span class="avatar" aria-hidden="true" style="background:#DBEAFE;color:#1E40AF">M</span>
+        <div class="grow">
+          <div class="t">MénagePro_Abj <span class="badge badge-success">Validé</span></div>
+          <div class="s">Validé par R. Kossi · 12/11 · 24 missions</div>
+          <div class="actions" style="display:flex;gap:6px;margin-top:8px">
+            <button class="btn btn-sm btn-ghost" type="button">Révoquer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alertes — Relais Diaspora</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-page="admin-alerts" data-title="File d'alertes" data-back="admin.html">
+<div class="app">
+  <div class="main">
+    <div class="notice danger">⚠ 3 détections sur 7 jours · seuil de récidive : 3 → suspension automatique du compte.</div>
+    <div class="card" style="padding:0">
+      <div class="list-row" style="align-items:flex-start">
+        <span style="font-size:20px" aria-hidden="true">🚫</span>
+        <div class="grow">
+          <div class="t">Koffi_D <span class="badge badge-danger">Récidive</span></div>
+          <div class="s">Message masqué ×3 en 7 j — tentative d'échange de numéro dans chat mission #M-2041</div>
+          <div class="s" style="margin-top:4px">Mission concernée : #M-2041 · Message #8812</div>
+          <div class="actions" style="display:flex;gap:6px;margin-top:8px">
+            <button class="btn btn-sm btn-danger" type="button">Suspendre</button>
+            <button class="btn btn-sm btn-outline" type="button">Avertir</button>
+            <button class="btn btn-sm btn-ghost" type="button">Ignorer</button>
+          </div>
+        </div>
+      </div>
+      <div class="list-row" style="align-items:flex-start">
+        <span style="font-size:20px" aria-hidden="true">🛡</span>
+        <div class="grow">
+          <div class="t">Afi_Gardien <span class="badge badge-warning">1ère fois</span></div>
+          <div class="s">Coordonnée masquée ×1 — e-mail dans demande #998</div>
+          <div class="actions" style="display:flex;gap:6px;margin-top:8px">
+            <button class="btn btn-sm btn-outline" type="button">Avertir</button>
+            <button class="btn btn-sm btn-ghost" type="button">Ignorer</button>
+          </div>
+        </div>
+      </div>
+      <div class="list-row" style="align-items:flex-start">
+        <span style="font-size:20px" aria-hidden="true">📋</span>
+        <div class="grow">
+          <div class="t">Demande #1045 <span class="badge badge-info">Modérée</span></div>
+          <div class="s">Texte de demande contient une adresse complète — champ « lieu » limité à ville/quartier</div>
+          <div class="actions" style="display:flex;gap:6px;margin-top:8px">
+            <button class="btn btn-sm btn-outline" type="button">Éditer</button>
+            <button class="btn btn-sm btn-danger" type="button">Supprimer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px">Performance du détecteur</h3>
+      <div class="pay-row"><span class="k">Rappel (corpus 60 msgs)</span><span class="badge badge-success">94 % ≥ 90 %</span></div>
+      <div class="pay-row"><span class="k">Précision</span><span class="badge badge-success">91 % ≥ 85 %</span></div>
+      <div class="pay-row"><span class="k">Dernier run</span><span>il y a 2 h — 60/60 traités</span></div>
+    </div>
+  </div>
+</div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

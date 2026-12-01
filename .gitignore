@@ -1,0 +1,43 @@
+# Secrets & env — jamais de secret dans Git (gitleaks en CI)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# PHP / Laravel
+/vendor/
+api/vendor/
+node_modules/
+api/storage/logs/*
+api/storage/framework/cache/*
+api/storage/framework/sessions/*
+api/storage/framework/views/*
+api/bootstrap/cache/*
+api/storage/app/private/*
+!api/storage/app/private/.gitkeep
+.phpunit.result.cache
+.phpunit.cache/
+
+# Node / front
+front/node_modules/
+front/dist/
+front/coverage/
+front/.vite/
+front/playwright-report/
+front/test-results/
+
+# Docker
+*.log
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Fichiers de travail locaux (ne pas commiter)
+cdc.txt
+arch_review*.txt

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi mission — Relais Diaspora</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-page="mission" data-title="Mission #M-2048" data-back="missions.html">
+<div class="app">
+  <div class="main">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="avatar avatar-lg" aria-hidden="true">K</span>
+        <div>
+          <div style="font-weight:600">Koffi_D</div>
+          <div style="font-size:13px;color:var(--text-muted)">Intervenant · Lomé · vérifié ✓</div>
+        </div>
+        <span class="badge badge-info" style="margin-left:auto">En cours</span>
+      </div>
+      <div style="margin-top:14px">
+        <div class="progress-label"><span>Progression</span><span>4 / 7 étapes</span></div>
+        <div class="progress"><div style="width:57%"></div></div>
+      </div>
+    </div>
+
+    <h2 style="margin:0;font-size:15px">Frise des événements</h2>
+    <div class="card">
+      <ol class="timeline">
+        <li class="done">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="t-title">Offre acceptée</div>
+          <div class="t-sub">Koffi_D — 25 000 FCFA</div>
+          <div class="t-date">hier 14:32</div>
+        </li>
+        <li class="done">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="t-title">Paiement séquestré</div>
+          <div class="t-sub">25 000 FCFA bloqués jusqu'à confirmation</div>
+          <div class="t-date">hier 14:35</div>
+        </li>
+        <li class="done">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="t-title">Mission démarrée</div>
+          <div class="t-sub">Koffi_D en route vers Cocody</div>
+          <div class="t-date">aujourd'hui 08:10</div>
+        </li>
+        <li class="done">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="t-title">Preuve photo déposée</div>
+          <div class="t-sub">« Début du ménage — salon fait » 📷</div>
+          <div class="t-date">aujourd'hui 10:24</div>
+        </li>
+        <li class="current">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="t-title">Travail en cours</div>
+          <div class="t-sub">Chambres en cours — prochaine preuve attendue</div>
+          <div class="t-date">en direct</div>
+        </li>
+        <li>
+          <span class="dot" aria-hidden="true"></span>
+          <div class="t-title">Remise — code à saisir</div>
+          <div class="t-sub">Vous recevrez un code à usage unique à la fin</div>
+          <div class="t-date">—</div>
+        </li>
+        <li>
+          <span class="dot" aria-hidden="true"></span>
+          <div class="t-title">Paiement versé</div>
+          <div class="t-sub">Après votre confirmation + celle de l'intervenant</div>
+          <div class="t-date">—</div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px">Dernière preuve</h3>
+      <div style="border-radius:var(--radius-sm);background:linear-gradient(135deg,#E5E7EB,#D1D5DB);height:140px;display:flex;align-items:center;justify-content:center;font-size:40px" role="img" aria-label="Photo : salon après nettoyage, horodatée 10:24">🧹</div>
+      <p style="font-size:13px;color:var(--text-muted);margin:10px 0 0">« Début du ménage — salon fait » — horodatage serveur 10:24 · EXIF supprimées</p>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <a class="btn btn-outline" href="chat.html" style="flex:1;text-decoration:none">💬 Chat</a>
+      <a class="btn btn-primary" href="payment.html" style="flex:1;text-decoration:none">💳 Suivre le paiement</a>
+    </div>
+  </div>
+</div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

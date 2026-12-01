@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord — Relais Diaspora</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-page="admin" data-title="Back-office">
+<div class="app">
+  <div class="main">
+    <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="card" style="text-align:center;padding:14px">
+        <div style="font-size:22px;font-weight:700">12</div>
+        <div style="font-size:12px;color:var(--text-muted)">Comptes en attente</div>
+      </div>
+      <div class="card" style="text-align:center;padding:14px">
+        <div style="font-size:22px;font-weight:700;color:var(--warning)">3</div>
+        <div style="font-size:12px;color:var(--text-muted)">Alertes 7 j</div>
+      </div>
+      <div class="card" style="text-align:center;padding:14px">
+        <div style="font-size:22px;font-weight:700;color:var(--danger)">2</div>
+        <div style="font-size:12px;color:var(--text-muted)">Litiges ouverts</div>
+      </div>
+      <div class="card" style="text-align:center;padding:14px">
+        <div style="font-size:22px;font-weight:700;color:var(--success)">94 %</div>
+        <div style="font-size:12px;color:var(--text-muted)">Détection rappel*</div>
+      </div>
+    </div>
+    <p style="font-size:11.5px;color:var(--text-muted);margin:0">* Sur le corpus de 60 messages — seuil exigé : rappel ≥ 90 %, précision ≥ 85 %.</p>
+
+    <div class="section-title">Actions rapides</div>
+    <div class="card" style="padding:0">
+      <a class="list-row" href="admin-accounts.html"><div class="grow"><div class="t">Valider les comptes intervenants</div><div class="s">Pièces à vérifier</div></div><span class="chev">›</span></a>
+      <a class="list-row" href="admin-alerts.html"><div class="grow"><div class="t">File d'alertes</div><div class="s">Contacts bloqués, récidive</div></div><span class="chev">›</span></a>
+      <a class="list-row" href="admin-disputes.html"><div class="grow"><div class="t">Litiges en cours</div><div class="s">Décision versement / remboursement</div></div><span class="chev">›</span></a>
+      <a class="list-row" href="#"><div class="grow"><div class="t">Statistiques</div><div class="s">Missions, paiements, volumes</div></div><span class="chev">›</span></a>
+    </div>
+  </div>
+</div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+@startuml MLD-Relais-Diaspora
+title MLD — Relais Diaspora (PostgreSQL)
+
+entity "users" as users {
+  *id PK
+  pseudonyme UNIQUE
+  email UNIQUE
+  password_hash
+  role CHECK
+  statut CHECK
+  consentement_le
+  langue
+  deleted_at
+}
+
+entity "requests" as requests {
+  *id PK
+  *client_id FK
+  *type CHECK
+  *titre
+  *description
+  lieu
+  budget_plafond
+  delai_souhaite
+  *statut CHECK
+  details JSONB
+}
+
+entity "offers" as offers {
+  *id PK
+  *request_id FK
+  *intervenant_id FK
+  *prix CHECK>0
+  *delai
+  message
+  *statut CHECK
+}
+note right of offers : UNIQUE INDEX (request_id) WHERE statut='acceptee'
+
+entity "missions" as missions {
+  *id PK
+  *offer_id FK UNIQUE
+  *request_id FK UNIQUE
+  *statut CHECK
+  code_remise_hash
+  adresse_visible_le
+  cloturee_le
+}
+
+entity "payments" as payments {
+  *id PK
+  *mission_id FK UNIQUE
+  *montant CHECK>0
+  *statut CHECK
+  *cle_idempotence UNIQUE
+  preuve_remise
+}
+
+entity "payment_entries" as entries {
+  *id PK
+  *payment_id FK
+  *sens CHECK
+  *montant
+  *reference
+  *motif
+  trace_le
+}
+note right of entries : APPEND-ONLY (trigger + droits DB)
+
+entity "mission_steps" as steps {
+  *id PK
+  *mission_id FK
+  *auteur_id FK
+  *type CHECK
+  commentaire
+  chemin_photo
+  *position
+  trace_le
+}
+
+entity "messages" as msgs {
+  *id PK
+  *mission_id FK
+  *auteur_id FK
+  *contenu
+  *contenu_affiche
+  *flag_contact
+  trace_le
+}
+
+entity "alerts" as alerts {
+  *id PK
+  *type CHECK
+  *user_id FK
+  *mission_id FK NULL
+  *message_id FK NULL
+  *extrait
+  *score NUM
+  *statut CHECK
+  decision
+  *traitee_par FK NULL
+}
+
+entity "reviews" as reviews {
+  *id PK
+  *mission_id FK UNIQUE
+  *auteur_id FK
+  *note CHECK 1-5
+  commentaire
+  trace_le
+}
+
+entity "otps" as otps {
+  *id PK
+  user_id FK NULL
+  email_cible
+  *objet CHECK
+  *code_hash
+  *expire_le
+  consomme_le
+  tentatives
+}
+
+entity "user_documents" as docs {
+  *id PK
+  *user_id FK
+  *type CHECK
+  *chemin
+  *statut
+  motif_refus
+}
+
+users ||--o{ requests : client_id
+users ||--o{ offers : intervenant_id
+users ||--o{ docs : user_id
+users |o--o{ otps : user_id
+requests ||--o{ offers : request_id
+requests ||--o| missions : request_id
+offers ||--o| missions : offer_id
+missions ||--o| payments : mission_id
+payments ||--|{ entries : payment_id
+missions ||--|{ steps : mission_id
+users ||--o{ steps : auteur_id
+missions ||--o{ msgs : mission_id
+users ||--o{ msgs : auteur_id
+users ||--o{ alerts : user_id
+missions |o--o{ alerts : mission_id
+msgs |o--o{ alerts : message_id
+missions ||--o| reviews : mission_id
+users ||--o{ reviews : auteur_id
+@enduml

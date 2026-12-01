@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hors connexion — Relais Diaspora</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="no-chrome" data-page="offline">
+<div class="app no-nav">
+  <div class="offline-hero">
+    <div class="big" aria-hidden="true">📡</div>
+    <h1 style="font-size:20px;margin:8px 0">Vous êtes hors connexion</h1>
+    <p style="color:var(--text-muted);max-width:300px;margin:0 auto 20px">
+      Certaines pages restent accessibles. Les données affichées peuvent ne pas être à jour.
+    </p>
+  </div>
+
+  <div class="main" style="padding-top:0">
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px">Disponible hors-ligne</h3>
+      <ul style="margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px">
+        <li>Mes demandes (cache 24 h)</li>
+        <li>Mes missions en cours (cache 24 h)</li>
+        <li>Historique des conversations récentes</li>
+        <li>Ce guide d'installation</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px">Nécessite une connexion</h3>
+      <ul style="margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px;color:var(--text-muted)">
+        <li>Publier ou modifier une demande</li>
+        <li>Envoyer des messages ou démarrer un appel</li>
+        <li>Toute opération de paiement</li>
+      </ul>
+    </div>
+    <button class="btn btn-primary" type="button">Réessayer la connexion</button>
+    <a class="btn btn-outline" href="install.html" style="text-decoration:none">Guide d'installation PWA</a>
+  </div>
+</div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

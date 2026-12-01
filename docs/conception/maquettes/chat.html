@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat mission — Relais Diaspora</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="no-nav" data-page="chat" data-title="Koffi_D — Mission #M-2048" data-back="mission.html">
+<div class="app no-nav">
+  <div class="main">
+    <div class="notice info" style="position:sticky;top:57px;z-index:10">📵 Coordonnées interdites — tout échange de contact est bloqué et signalé.</div>
+
+    <div class="chat" role="log" aria-live="polite" aria-label="Conversation de la mission">
+      <div class="bubble them">Bonjour ! Je suis arrivé à Cocody, je commence par le salon. 🧹<span class="time">08:12</span></div>
+      <div class="bubble me">Parfait, merci. Les chiens sont calmes le matin.<span class="time">08:15</span></div>
+      <div class="bubble them">Noté. Je vous envoie une photo à chaque étape.<span class="time">08:16</span></div>
+      <div class="bubble them masked">
+        <span aria-hidden="true">*** *** ***</span>
+        <span class="mask-note">⚠ Coordonnée masquée — partage de contact interdit</span>
+        <span class="time">10:31</span>
+      </div>
+      <div class="bubble me">Compris, on reste ici tant que la mission n'est pas finie 🙂<span class="time">10:33</span></div>
+      <div class="bubble them">Photo du début du ménage : salon fait ✅<span class="time">10:42</span></div>
+    </div>
+
+    <form class="chat-input" novalidate>
+      <label for="msg" class="skip-link" style="position:absolute;left:-999px">Votre message</label>
+      <input id="msg" type="text" placeholder="Votre message…" autocomplete="off" aria-describedby="chat-hint">
+      <button type="submit" aria-label="Envoyer">➤</button>
+    </form>
+    <p id="chat-hint" class="hint" style="font-size:11.5px;color:var(--text-muted);margin:0 0 8px">
+      Les numéros, e-mails et réseaux sociaux sont détectés et masqués automatiquement.
+    </p>
+  </div>
+</div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

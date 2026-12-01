@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Litige — Relais Diaspora</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-page="litige" data-title="Litige — Mission #M-2048" data-back="payment.html">
+<div class="app">
+  <div class="main">
+    <div class="notice danger">⚖ Votre paiement de 25 000 FCFA est actuellement <strong>séquestré</strong>. En cas de litige, un responsable tranche : versement ou remboursement, décision tracée.</div>
+
+    <form style="display:flex;flex-direction:column;gap:14px" novalidate>
+      <fieldset style="border:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+        <legend class="section-title" style="padding:0">Motif du litige</legend>
+        <label class="type-card" role="radio" aria-checked="true" tabindex="0" style="border-color:var(--danger)">
+          <span class="t-name">Travail non réalisé ou incomplet</span>
+          <span class="t-desc">L'intervenant n'a pas fini ou la qualité est insuffisante</span>
+        </label>
+        <label class="type-card" role="radio" aria-checked="false" tabindex="0">
+          <span class="t-name">Non réception du paiement</span>
+          <span class="t-desc">Versement non reçu après 72 h de confirmation</span>
+        </label>
+        <label class="type-card" role="radio" aria-checked="false" tabindex="0">
+          <span class="t-name">Autre problème</span>
+          <span class="t-desc">Décrivez la situation en détail</span>
+        </label>
+      </fieldset>
+
+      <div class="field">
+        <label for="desc" class="required">Décrivez la situation</label>
+        <textarea id="desc" required placeholder="Expliquez ce qui s'est passé, avec les dates et les preuves (photos de la frise)…"></textarea>
+      </div>
+      <div class="field">
+        <label for="preuve">Preuve jointe (optionnel)</label>
+        <input id="preuve" type="file" accept="image/*" style="min-height:48px;padding:10px">
+        <span class="hint">Image contrôlée : type, taille et métadonnées vérifiées côté serveur.</span>
+      </div>
+
+      <button class="btn btn-danger" type="submit">Soumettre le litige</button>
+      <button class="btn btn-ghost" type="button">Annuler — tout va bien</button>
+    </form>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px">Ce qui se passe ensuite</h3>
+      <ol style="margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px">
+        <li>Le responsable examine les preuves (frise, photos, chat).</li>
+        <li>Décision : <strong>versement</strong> à l'intervenant ou <strong>remboursement</strong> pour vous.</li>
+        <li>La décision est tracée et visible par les deux parties.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+<script src="assets/ui.js"></script>
+</body>
+</html>
