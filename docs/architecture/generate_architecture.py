@@ -77,7 +77,7 @@ svc(8.3, 2.0, 3.8, 1.3, "Simulateur PSP", "webhook HMAC signé ·\nsuccès / éc
 zone(12.9, 1.0, 1.9, 8.3, "RÉSEAU « DATA »", C_DATA, C_DATA_E)
 ax.text(13.85, 8.75, "internal: true", fontsize=7.5, ha="center",
         fontweight="bold", color="#16a34a")
-svc(13.1, 6.6, 1.5, 1.4, "PostgreSQL 16", "données métier\njournal paiements", C_DATA, C_DATA_E, fs=7.6)
+svc(13.1, 6.6, 1.5, 1.4, "PostgreSQL 18", "données métier\njournal paiements", C_DATA, C_DATA_E, fs=7.6)
 svc(13.1, 4.4, 1.5, 1.4, "Redis", "cache · sessions ·\nfiles", C_DATA, C_DATA_E, fs=7.6)
 svc(13.1, 2.2, 1.5, 1.4, "Volume privé", "photos · reçus\n(disque Laravel)", C_DATA, C_DATA_E, fs=7.6)
 ax.text(13.85, 1.35, "aucun port publié", fontsize=6.8, ha="center",

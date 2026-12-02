@@ -20,6 +20,10 @@ Conventions :
 | `statut` | enum(`en_attente`,`valide`,`rejete`,`suspendu`) | intervenant : `en_attente` jusqu'à validation responsable ; client : `valide` direct ; responsable/admin : seed |
 | `consentement_le` | timestamp | case à cocher inscription (loi 2019-0148) ; finalité : fonctionnement de la plateforme |
 | `langue` | varchar(5) | `fr` par défaut |
+| `pays_id` | bigint FK → pays | NULL |
+| `ville_id` | bigint FK → villes | NULL |
+| `quartier_id` | bigint FK → quartiers | NULL — détermine la zone de matching |
+| `photo_chemin` | varchar(255) null | avatar, disque privé |
 | `deleted_at` | timestamp null | anonymisation RGPD-like sur demande |
 | `created_at` / `updated_at` | timestamp | |
 
@@ -37,6 +41,18 @@ Conventions :
 | `motif_refus` | text null | visible par l'intervenant |
 | `created_at` | timestamp | |
 
+## 2bis. Référentiels géographiques — `pays`, `villes`, `quartiers`
+
+Listes contrôlées (seeders) : un quartier s'écrit une seule fois, ce qui rend le matching demande ↔ intervenant fiable.
+
+| Table | Colonnes clés | Contraintes |
+|---|---|---|
+| `pays` | `iso_code` varchar(2), `nom` varchar(80) | `iso_code` et `nom` uniques |
+| `villes` | `pays_id` FK, `nom` varchar(100) | `UNIQUE(pays_id, nom)` |
+| `quartiers` | `ville_id` FK, `nom` varchar(100) | `UNIQUE(ville_id, nom)` |
+
+Consommation : `users.pays_id/ville_id/quartier_id` (profil) et `requests.quartier_id` (zone de la mission). Endpoint `GET /locations?type=pays|ville|quartier&parent_id=` pour les listes dépendantes du front.
+
 ## 3. `requests` — le moteur unique (course, service, maison, construction)
 
 | Colonne | Type | Règles |
@@ -46,7 +62,8 @@ Conventions :
 | `type` | enum(`course`,`service`,`maison`,`construction`) | |
 | `titre` | varchar(140) | |
 | `description` | text | **passée au détecteur de contacts** |
-| `lieu` | varchar(255) | ville / quartier |
+| `lieu` | varchar(255) | libellé affiché (ville / quartier) |
+| `quartier_id` | bigint FK → quartiers | NULL, indexé — matching par zone |
 | `budget_plafond` | integer | FCFA, obligatoire sauf `maison` (loyer/mensualité → `budget_plafond` nullable, cf. `details`) |
 | `delai_souhaite` | varchar(100) null | ex. « sous 48 h », « avant le 15/12 » |
 | `statut` | enum(`brouillon`,`publiee`,`attribuee`,`en_cours`,`cloturee`,`annulee`) | transitions contrôlées serveur |
@@ -57,7 +74,7 @@ Conventions :
 
 | Type | Clés attendues |
 |---|---|
-| `course` | `articles` : liste `{nom, quantite}`, `epicerie` : bool, `diplomatie` : bool |
+| `course` | `articles` : liste `{nom, quantite}`, `recu_achat` : bool |
 | `service` | `categorie` : enum(`menage`,`bricolage`,`informatique`,`autre`), `rendez_vous_le` : date, `adresse_intervention` : varchar |
 | `maison` | `periode_debut` / `periode_fin` : date, `frequence_visite` : varchar, `adresse` : varchar (**visible uniquement après acceptation d'une offre**) |
 | `construction` | `chantier` : varchar, `devis_requis` : bool, `budget_prevu` : integer |
@@ -140,7 +157,7 @@ Validation : Form Request Laravel par type (règles `required_if:type,...`).
 | `id` | bigint PK | |
 | `mission_id` | bigint FK → missions unique | 1 paiement par mission |
 | `montant` | integer | FCFA = prix de l'offre acceptée |
-| `statut` | enum(`initie`,`attente_fonds`,`seqestre`,`versement_envoye`,`attente_confirmation`,`cloture`,`litige`) | machine à états serveur, toute transition non prévue → 422 |
+| `statut` | enum(`initie`,`attente_fonds`,`sequestre`,`versement_envoye`,`attente_confirmation`,`cloture`,`litige`) | machine à états serveur, toute transition non prévue → 422 |
 | `idempotency_key` | varchar(64) unique | générée par le client, évite le double clic |
 | `preuve_remise` | varchar(255) null | référence/horodatage de la remise (code OTP vérifié) |
 | `created_at` / `updated_at` / `cloturee_at` | timestamp | |
@@ -185,6 +202,6 @@ Validation : Form Request Laravel par type (règles `required_if:type,...`).
 
 ## Synthèse des volumes
 
-12 tables métier + `personal_access_tokens` (Sanctum) + `jobs`/`failed_jobs`/`cache`/`sessions` (Redis gère cache+files ; tables Laravel pour fallback).
+15 tables métier + `personal_access_tokens` (Sanctum) + `jobs`/`failed_jobs`/`cache`/`sessions` (Redis gère cache+files ; tables Laravel pour fallback).
 
 Ordre de création des migrations : `users` → `user_documents` → `otps` → `requests` → `offers` → `missions` → `mission_steps` → `messages` → `alerts` → `payments` → `payment_entries` → `reviews`.

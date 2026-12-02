@@ -7,7 +7,7 @@ appels audio et paiement séquestré à double confirmation.
 
 ## Stack
 
-- **API** : PHP 8.4 · Laravel 13 · Sanctum · Reverb · PostgreSQL 16 · Redis
+- **API** : PHP 8.4 · Laravel 13 · Sanctum · Reverb · PostgreSQL 18 · Redis
 - **Front** : React · TypeScript · Vite · Tailwind · TanStack Query · vite-plugin-pwa
 - **Appels** : LiveKit (WebRTC)
 - **Infra** : Docker Compose (réseaux edge/app/data) · Nginx · ModSecurity + OWASP CRS
@@ -26,5 +26,5 @@ Comptes de démonstration : voir `docs/exploitation/` (à compléter).
 
 - `docs/modélisation/` — MCD / MLD (Merise)
 - `docs/architecture/` — architecture système
-- `docs/conception/maquettes/` — maquettes UI (ouvrir `index.html`)
+- `docs/conception/` — personas, user stories, cas d'utilisation (à venir)
 - `docs/structure-projet.md` — arborescence du dépôt

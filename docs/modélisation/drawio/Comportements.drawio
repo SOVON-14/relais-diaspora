@@ -1,0 +1,256 @@
+<mxfile host="app.diagrams.net" agent="devin" version="24.0.0">
+  <diagram id="etats-mission" name="Etats - Mission">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;Machine a etats — MISSION&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Attribuee a la cloture. Toute transition non prevue est refusee (cote serveur).&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=14;fillColor=none;strokeColor=none;fontColor=#111827;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="500" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="S_attribuee" value="attribuee" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="130" width="130" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="S_en_cours" value="en_cours" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="240" y="130" width="130" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="S_preuve" value="preuve_deposee" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="420" y="130" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="S_route" value="en_route" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="610" y="130" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="S_livree" value="livree" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="780" y="130" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="S_confirmee" value="confirmee" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="940" y="130" width="130" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="S_litige" value="litige" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="610" y="300" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="S_annulee" value="annulee" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="300" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" edge="1" parent="1" source="S_attribuee" target="S_en_cours">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" edge="1" parent="1" source="S_en_cours" target="S_preuve">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" edge="1" parent="1" source="S_preuve" target="S_route">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" edge="1" parent="1" source="S_route" target="S_livree">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#82B366;" edge="1" parent="1" source="S_livree" target="S_confirmee">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l5" value="client confirme la remise (code OTP)" style="edgeLabel;html=1;fontSize=10;fillColor=#FFFFFF;" vertex="1" connectable="0" parent="e5">
+          <mxGeometry x="-0.2" relative="1" as="geometry"><mxPoint x="0" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="contestation / non conforme" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#B85450;" edge="1" parent="1" source="S_livree" target="S_litige">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="decision responsable" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#82B366;" edge="1" parent="1" source="S_litige" target="S_confirmee">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="annulation (avant acceptation ou accord)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#666666;dashed=1;" edge="1" parent="1" source="S_en_cours" target="S_annulee">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="depuis attribuee / en_cours" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#666666;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="S_attribuee" target="S_annulee">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note1" value="&lt;b&gt;Declencheurs :&lt;/b&gt;&lt;br&gt;- en_cours : l'intervenant demarre la mission&lt;br&gt;- preuve_deposee : photo/compte-rendu depose (horodatage serveur)&lt;br&gt;- en_route : intervenant en deplacement vers le client&lt;br&gt;- livree : prestation effectuee&lt;br&gt;- confirmee : client valide via code de remise (OTP)&lt;br&gt;- litige : contestation client ou responsable ; decision tracee (alerts.decision)&lt;br&gt;- annulee : seulement avant cloture du paiement" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9F9;strokeColor=#B85450;fontSize=11;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="420" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="note2" value="&lt;b&gt;Ordre a confirmer avec Jeovani&lt;/b&gt; : la sequence preuve_deposee -&gt; en_route -&gt; livree est celle du CDC.&lt;br&gt;Alternative proposee : attribuee -&gt; en_cours -&gt; en_route -&gt; livree -&gt; preuve_deposee -&gt; confirmee." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFDE7;strokeColor=#D6B656;fontSize=11;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="500" y="420" width="430" height="120" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="etats-paiement" name="Etats - Paiement">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="750" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ptitle" value="&lt;b&gt;Machine a etats — PAIEMENT&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;6 etats + litige. Chaque transition ecrit une ligne dans payment_entries (append-only).&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=14;fillColor=none;strokeColor=none;fontColor=#111827;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="560" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="P_initie" value="initie" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="110" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="P_attente_fonds" value="attente_fonds" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="200" y="140" width="130" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="P_sequestre" value="sequestre" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="390" y="140" width="120" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="P_versement" value="versement_envoye" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="570" y="140" width="150" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="P_attente_conf" value="attente_confirmation" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="780" y="140" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="P_cloture" value="cloture" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="140" width="120" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="P_litige" value="litige" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="390" y="330" width="120" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="pe1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" edge="1" parent="1" source="P_initie" target="P_attente_fonds">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe2" value="webhook PSP 'fonds recus' (HMAC)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="P_attente_fonds" target="P_sequestre">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe3" value="double confirmation : client saisit code_remise (OTP) puis intervenant confirme" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="P_sequestre" target="P_versement">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" edge="1" parent="1" source="P_versement" target="P_attente_conf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe5" value="intervenant confirme la reception" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#82B366;" edge="1" parent="1" source="P_attente_conf" target="P_cloture">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe6" value="contestation client depuis sequestre" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#B85450;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="P_sequestre" target="P_litige">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe7" value="non recu / delai 72 h depasse depuis attente_confirmation" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#B85450;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="P_attente_conf" target="P_litige">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe8" value="decision responsable : versement ou remboursement (trace alerts.decision + payment_entries)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#82B366;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="P_litige" target="P_cloture">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe9" value="echec PSP (webhook 'echec')" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#B85450;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="P_attente_fonds" target="P_initie">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pnote1" value="&lt;b&gt;Regles :&lt;/b&gt;&lt;br&gt;- Une transition = une ecriture payment_entries (append-only, jamais UPDATE/DELETE)&lt;br&gt;- cle_idempotence UNIQUE : webhook rejoue ou double-clic = pas de double effet&lt;br&gt;- Montants en entiers FCFA, figes a l'initiation&lt;br&gt;- litige resolu par le responsable : versement a l'intervenant ou remboursement au client&lt;br&gt;- code_remise : OTP hache a usage unique, verifie avant versement_envoye" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9F9;strokeColor=#B85450;fontSize=11;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="450" width="480" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="pnote2" value="&lt;b&gt;Anti-fraude&lt;/b&gt;&lt;br&gt;- Webhooks signes HMAC (secret partage API &lt;-&gt; PSP simulateur)&lt;br&gt;- Rejeu detecte par cle_idempotence + timestamp du webhook&lt;br&gt;- Journal complet = preuve en cas de litige (repudiation impossible)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFDE7;strokeColor=#D6B656;fontSize=11;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="560" y="450" width="420" height="150" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="seq-paiement" name="Sequence - Paiement">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="stitle" value="&lt;b&gt;Diagramme de sequence — Paiement (mission confirmee)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=14;fillColor=none;strokeColor=none;fontColor=#111827;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="420" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="A_client" value="CLIENT" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFF7ED;strokeColor=#EA580C;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="80" y="120" width="40" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="A_api" value="API Laravel" style="shape=umlLifeline;perimeter=lifelinePerimeter;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1a56db;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="100" width="160" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="A_psp" value="PSP simulateur" style="shape=umlLifeline;perimeter=lifelinePerimeter;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#FFF7ED;strokeColor=#EA580C;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="620" y="100" width="180" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="A_db" value="PostgreSQL" style="shape=umlLifeline;perimeter=lifelinePerimeter;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#F0FDF4;strokeColor=#16a34a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="920" y="100" width="140" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="1. POST /payments (montant, cle_idempotence)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#4b5563;fontSize=11;" edge="1" parent="1" source="A_client" target="A_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" value="2. initier le paiement" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#4b5563;fontSize=11;" edge="1" parent="1" source="A_api" target="A_psp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="3. paiement initie (reference)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endArrow=block;strokeColor=#4b5563;fontSize=11;" edge="1" parent="1" source="A_psp" target="A_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" value="4. INSERT payments (initie) + ecriture" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#16a34a;fontSize=11;" edge="1" parent="1" source="A_api" target="A_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" value="5. webhook 'fonds recus' signe HMAC" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#EA580C;fontSize=11;" edge="1" parent="1" source="A_psp" target="A_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" value="6. verifier signature + anti-rejeu" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#16a34a;fontSize=11;" edge="1" parent="1" source="A_api" target="A_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" value="7. UPDATE statut sequestre + INSERT ecriture (blocage)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#16a34a;fontSize=11;" edge="1" parent="1" source="A_api" target="A_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" value="8. mission demarree (sequentiel : preuve -> route -> livree)" style="html=1;verticalAlign=bottom;endArrow=open;strokeColor=#6C8EBF;fontSize=11;dashed=1;" edge="1" parent="1" source="A_client" target="A_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m9" value="9. POST /payments/{id}/confirm-reception (code_remise OTP)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#4b5563;fontSize=11;" edge="1" parent="1" source="A_client" target="A_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m10" value="10. verifier hash OTP -> versement_envoye" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#16a34a;fontSize=11;" edge="1" parent="1" source="A_api" target="A_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m11" value="11. POST /payments/{id}/confirm-payout (intervenant)" style="html=1;verticalAlign=bottom;endArrow=open;strokeColor=#4b5563;fontSize=11;dashed=1;" edge="1" parent="1" source="A_client" target="A_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m12" value="12. UPDATE cloture + ecritures finales (debit intervenant / credit plateforme)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#16a34a;fontSize=11;" edge="1" parent="1" source="A_api" target="A_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m13" value="13. 200 OK + recu" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#4b5563;fontSize=11;" edge="1" parent="1" source="A_api" target="A_client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="snote" value="&lt;b&gt;Points cles :&lt;/b&gt;&lt;br&gt;- Le PSP n'ecrit JAMAIS directement en base : il appelle l'API par webhook signe&lt;br&gt;- Chaque transition = une ligne payment_entries (journal immuable)&lt;br&gt;- code_remise (OTP hache, usage unique) protege la double confirmation&lt;br&gt;- Litige : POST /payments/{id}/dispute -> statut litige -> decision responsable" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9F9;strokeColor=#B85450;fontSize=11;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="740" width="1020" height="120" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="seq-appel" name="Sequence - Appel audio">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="atitle" value="&lt;b&gt;Diagramme de sequence — Appel audio (LiveKit)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=14;fillColor=none;strokeColor=none;fontColor=#111827;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="380" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="B_client" value="CLIENT" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFF7ED;strokeColor=#EA580C;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="120" width="40" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="B_inter" value="INTERVENANT" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFF7ED;strokeColor=#EA580C;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="240" y="120" width="40" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="B_api" value="API Laravel" style="shape=umlLifeline;perimeter=lifelinePerimeter;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1a56db;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="430" y="100" width="160" height="480" as="geometry" />
+        </mxCell>
+        <mxCell id="B_livekit" value="LiveKit (SFU)" style="shape=umlLifeline;perimeter=lifelinePerimeter;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="700" y="100" width="160" height="480" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="1. POST /missions/{id}/call-token" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#4b5563;fontSize=11;" edge="1" parent="1" source="B_client" target="B_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="2. verifier participant de la mission + statut" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#16a34a;fontSize=11;" edge="1" parent="1" source="B_api" target="B_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="3. generer jeton LiveKit (courte duree, room=mission)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#6C8EBF;fontSize=11;" edge="1" parent="1" source="B_api" target="B_livekit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="4. jeton + url LiveKit" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#4b5563;fontSize=11;" edge="1" parent="1" source="B_api" target="B_client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="5. rejoindre la room (SDK LiveKit, pseudonyme affiche)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#4b5563;fontSize=11;" edge="1" parent="1" source="B_client" target="B_livekit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="6. meme flux cote intervenant" style="html=1;verticalAlign=bottom;endArrow=open;strokeColor=#EA580C;fontSize=11;dashed=1;" edge="1" parent="1" source="B_inter" target="B_livekit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="7. flux audio WebRTC (SFU, TURN masque les IP)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#6C8EBF;fontSize=11;" edge="1" parent="1" source="B_client" target="B_livekit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="8. fin d'appel : jeton expire, room fermee" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="B_livekit" target="B_client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="anote" value="&lt;b&gt;Points cles :&lt;/b&gt;&lt;br&gt;- L'API ne transporte JAMAIS le media : elle ne fait que delivrer le jeton (WAF n'inspecte pas WebRTC)&lt;/b&gt;&lt;br&gt;- LiveKit est hors reseau WAF (seau edge) : jetons courts, TURN pour masquer les IP, aucun enregistrement&lt;br&gt;- Seuls les participants de la mission obtiennent un jeton (Policy Laravel)&lt;br&gt;- Pseudonyme affiche, jamais le vrai nom ni contact" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#16a34a;fontSize=11;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="600" width="1020" height="140" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -68,7 +68,7 @@ CLIENTS (navigateur / mobile)
    │
    ▼
 ┌─ RÉSEAU « DATA » (internal: true, aucun port publié) ─────┐
-│  PostgreSQL 16 · Redis · Volume privé (photos/reçus)      │
+│  PostgreSQL 18 · Redis · Volume privé (photos/reçus)      │
 └───────────────────────────────────────────────────────────┘
 ```
 
@@ -126,7 +126,7 @@ CLIENT                           │                                │
   │──────────────────────────────▶│ EXIF supprimées, horodatage srv)│
   │ POST /payments                 │ idempotency_key, montant figé   │
   │──────────────────────────────▶│───────────────────────────────▶│ payments(initie)
-  │                                │ PSP webhook signé HMAC ───────▶│ attente_fonds → seqestre
+  │                                │ PSP webhook signé HMAC ───────▶│ attente_fonds → sequestre
   │ POST /payments/{id}/confirm    │ client valide la remise (OTP)   │
   │──────────────────────────────▶│───────────────────────────────▶│ versement_envoye
   │                                │ intervenant confirme réception  │
@@ -149,7 +149,7 @@ CLIENT                           │                                │
 
 ### 4.4 Litige
 
-Depuis `seqestre` (contestation) ou `attente_confirmation` (non reçu / 72 h) : `payments.statut=litige` → le responsable tranche via le back-office → `versement` ou `remboursement` → décision tracée dans `alerts.decision` + `payment_entries`.
+Depuis `sequestre` (contestation) ou `attente_confirmation` (non reçu / 72 h) : `payments.statut=litige` → le responsable tranche via le back-office → `versement` ou `remboursement` → décision tracée dans `alerts.decision` + `payment_entries`.
 
 ---
 

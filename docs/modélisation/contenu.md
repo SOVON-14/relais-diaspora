@@ -2,9 +2,9 @@
 
 **Projet de fin de séquence — 8 jours — binôme**
 
-Document de référence pour l'équipe de développement. Méthode : **Merise** (MCD conceptuel → MLD relationnel). Base cible : **PostgreSQL 16**. Projet : PWA de services à distance (courses, services, maisons vides, suivi de construction) avec paiement séquestré simulé, chat, appel audio et protection des contacts.
+Document de référence pour l'équipe de développement. Méthode : **Merise** (MCD conceptuel → MLD relationnel). Base cible : **PostgreSQL 18**. Projet : PWA de services à distance (courses, services, maisons vides, suivi de construction) avec paiement séquestré simulé, chat, appel audio et protection des contacts.
 
-**Livrables associés** : diagrammes PNG/SVG/PDF dans `diagrams/`, sources éditables PlantUML dans `sources/`, générateur `generate_diagrams.py`.
+**Livrables associés** : diagrammes éditables draw.io dans `drawio/` (`MCD.drawio`, `MLD.drawio` et `Comportements.drawio` — ouvrables et modifiables sur app.diagrams.net), document DOCX/PDF de présentation.
 
 ---
 
@@ -43,6 +43,8 @@ Identifiant : `#id`. Attributs :
 - `statut*` ∈ {en_attente, valide, rejete, suspendu}
 - `consentement_le` — preuve du consentement (loi togolaise 2019-0148)
 - `langue` — défaut `fr`
+- `pays_id`, `ville_id`, `quartier_id` — FK vers les tables de référence `pays`, `villes`, `quartiers` (listes contrôlées, ex. Togolais à Lomé — Adidogomé s'écrit une seule fois)
+- `photo_chemin` — avatar, disque privé
 - `supprime_le` — anonymisation sur demande
 
 Un même compte peut cumuler les cas client et intervenant : les associations portent des **rôles** explicites.
@@ -116,7 +118,7 @@ Cardinalités : MISSION (1,1) — (0,1) AVIS ; UTILISATEUR (1,1) — (0,N) AVIS.
 
 La mission donne lieu à au plus un paiement ; le paiement n'existe qu'après acceptation.
 - `montant*` (entier FCFA — copié du prix de l'offre acceptée, fige le montant au moment du paiement)
-- `statut*` ∈ {initie, attente_fonds, seqestre, versement_envoye, attente_confirmation, cloture, litige}
+- `statut*` ∈ {initie, attente_fonds, sequestre, versement_envoye, attente_confirmation, cloture, litige}
 - `cle_idempotence*` — unique, anti double-clic / webhook rejoué
 - `preuve_remise` — référence de la remise (code OTP vérifié)
 
@@ -130,17 +132,13 @@ Règle : aucune modification ni suppression — garantie par trigger SQL et abse
 
 ### 2.2 Diagrammes MCD
 
-![MCD — cœur métier](diagrams/MCD-Partie-1.png)
+Diagramme draw.io : `drawio/MCD.drawio` — 3 pages :
 
-*Figure 1 — MCD partie 1 : UTILISATEUR, DEMANDE, OFFRE, MISSION, PAIEMENT, ECRITURE.*
+- **Page 1 « MCD 1 - Coeur metier »** : UTILISATEUR, DEMANDE, OFFRE, MISSION, PAIEMENT, ECRITURE
+- **Page 2 « MCD 2 - Communication »** : MESSAGE, ETAPE, AVIS (associations porteuses MISSION—UTILISATEUR)
+- **Page 3 « MCD 3 - Moderation »** : OTP, DOCUMENT, ALERTE
 
-![MCD — communication](diagrams/MCD-Partie-2.png)
-
-*Figure 2 — MCD partie 2 : MESSAGE, ETAPE, AVIS (associations porteuses MISSION—UTILISATEUR).*
-
-![MCD — modération](diagrams/MCD-Partie-3.png)
-
-*Figure 3 — MCD partie 3 : OTP, DOCUMENT, ALERTE.*
+Pour exporter en PNG/PDF : ouvrir le fichier sur app.diagrams.net → Exporter.
 
 ### 2.3 Règles de gestion (RG)
 
@@ -154,7 +152,7 @@ Règle : aucune modification ni suppression — garantie par trigger SQL et abse
 | RG6 | Pour `type=maison`, l'adresse n'est exposée qu'après acceptation (`adresse_visible_le` renseigné). |
 | RG7 | Tout texte (message, description, commentaire d'étape, avis, message d'offre) passe le détecteur de contacts **avant** diffusion ; si détection → `contenu_affiche` masqué + `ALERTE` créée. |
 | RG8 | 3 détections en 7 jours (paramétrable) → alerte `recidive`, restriction du compte décidée par un humain. |
-| RG9 | `PAIEMENT` suit : initie → attente_fonds → seqestre → versement_envoye → attente_confirmation → cloture ; litige possible depuis `seqestre` (contestation) ou `attente_confirmation` (non reçu / 72 h). |
+| RG9 | `PAIEMENT` suit : initie → attente_fonds → sequestre → versement_envoye → attente_confirmation → cloture ; litige possible depuis `sequestre` (contestation) ou `attente_confirmation` (non reçu / 72 h). |
 | RG10 | `cle_idempotence` unique : un double clic ou webhook rejoué ne produit qu'une seule écriture dans `ECRITURE`. |
 | RG11 | Les montants sont des entiers FCFA ; `ECRITURE` est append-only. |
 | RG12 | Un `AVIS` n'est possible qu'après `PAIEMENT.statut = cloture`. |
@@ -164,7 +162,7 @@ Règle : aucune modification ni suppression — garantie par trigger SQL et abse
 
 | Type | Clés JSON attendues |
 |---|---|
-| course | `articles[] {nom, quantite}`, `epicerie` bool, `diplomatie` bool |
+| course | `articles[] {nom, quantite}`, `recu_achat` bool |
 | service | `categorie` ∈ {menage, bricolage, informatique, autre}, `rendez_vous_le`, `adresse_intervention` |
 | maison | `periode_debut`, `periode_fin`, `frequence_visite`, `adresse` (masquée tant que non attribuée) |
 | construction | `chantier`, `devis_requis` bool, `budget_prevu` |
@@ -179,10 +177,13 @@ Décision : attribut en `jsonb` plutôt que 4 associations filles — justifiée
 
 | Table | PK | FK | Rôle |
 |---|---|---|---|
-| users | id | — | comptes, rôles, statuts |
+| users | id | pays_id→pays, ville_id→villes, quartier_id→quartiers | comptes, rôles, statuts |
+| pays | id | — | référentiel pays (iso_code, nom) |
+| villes | id | pays_id→pays | référentiel villes |
+| quartiers | id | ville_id→villes | référentiel quartiers — clé du matching par zone |
 | user_documents | id | user_id→users | pièces intervenants |
 | otps | id | user_id→users (null) | codes simulés hachés |
-| requests | id | client_id→users | moteur unique des 4 types |
+| requests | id | client_id→users, quartier_id→quartiers? | moteur unique des 4 types |
 | offers | id | request_id→requests, intervenant_id→users | association porteuse |
 | missions | id | offer_id→offers, request_id→requests (UNIQUE) | exécution |
 | mission_steps | id | mission_id→missions, auteur_id→users | étapes/preuves |
@@ -205,8 +206,23 @@ Décision : attribut en `jsonb` plutôt que 4 associations filles — justifiée
 | statut | varchar(20) | NOT NULL DEFAULT 'en_attente' CHECK (statut IN ('en_attente','valide','rejete','suspendu')) |
 | consentement_le | timestamptz | NOT NULL |
 | langue | varchar(5) | NOT NULL DEFAULT 'fr' |
+| pays_id | bigint NULL FK→pays.id |
+| ville_id | bigint NULL FK→villes.id |
+| quartier_id | bigint NULL FK→quartiers.id |
+| photo_chemin | varchar(255) | NULL (disque privé) |
 | deleted_at | timestamptz | NULL |
 | created_at, updated_at | timestamptz | NOT NULL |
+
+> `ville_id` et `quartier_id` déduisent `pays_id` par jointure — le garder en FK directe reste pratique pour les filtres sans jointure (dénormalisation assumée, documentée ici).
+
+#### `pays` / `villes` / `quartiers` — référentiels géographiques
+| Table | Colonnes clés |
+|---|---|
+| pays | id PK, iso_code varchar(2) UNIQUE (ex. 'TG'), nom varchar(80) UNIQUE |
+| villes | id PK, pays_id FK→pays.id INDEX, nom varchar(100), UNIQUE(pays_id, nom) |
+| quartiers | id PK, ville_id FK→villes.id INDEX, nom varchar(100), UNIQUE(ville_id, nom) |
+
+> Listes contrôlées alimentées par seeder (Lomé en priorité : Akpakpa, Adidogomé, Bè, etc.). Côté front : listes dépendantes pays → ville → quartier (`GET /locations?type=&parent_id=`). Côté matching : `requests.quartier_id` permet de proposer les missions aux intervenants du même quartier.
 
 #### `user_documents`
 | id | bigint IDENTITY PK |
@@ -237,7 +253,8 @@ Décision : attribut en `jsonb` plutôt que 4 associations filles — justifiée
 | type | varchar(20) CHECK IN ('course','service','maison','construction') |
 | titre | varchar(140) NOT NULL |
 | description | text NOT NULL |
-| lieu | varchar(255) NOT NULL |
+| lieu | varchar(255) NOT NULL (libellé affiché) |
+| quartier_id | bigint NULL FK→quartiers.id, INDEX (matching par zone) |
 | budget_plafond | integer NULL CHECK (budget_plafond > 0) |
 | delai_souhaite | varchar(100) NULL |
 | statut | varchar(20) DEFAULT 'brouillon' CHECK IN ('brouillon','publiee','attribuee','en_cours','cloturee','annulee') |
@@ -314,7 +331,7 @@ Index : `(mission_id, trace_le)` ; pas d'UPDATE/DELETE (journal).
 |---|---|
 | mission_id | bigint NOT NULL FK→missions.id **UNIQUE** |
 | montant | integer NOT NULL CHECK (montant > 0) |
-| statut | varchar(30) DEFAULT 'initie' CHECK IN ('initie','attente_fonds','seqestre','versement_envoye','attente_confirmation','cloture','litige') |
+| statut | varchar(30) DEFAULT 'initie' CHECK IN ('initie','attente_fonds','sequestre','versement_envoye','attente_confirmation','cloture','litige') |
 | cle_idempotence | varchar(64) NOT NULL UNIQUE |
 | preuve_remise | varchar(255) NULL |
 | created_at, updated_at, cloturee_le | timestamptz |
@@ -357,17 +374,21 @@ Contraintes : pas de `updated_at` ; trigger `BEFORE UPDATE OR DELETE → RAISE E
 3. **Numéro de téléphone** : aucune table ne le contient ; l'OTP simulé passe par `email_cible` ou un champ chiffré — à confirmer avec le formateur si un `phone` chiffré est exigé.
 4. **Jalons de construction (F16, priorité S)** : couverts par `mission_steps.type='etape'` + `details.budget_prevu` ; pas de table dédiée en M-priority.
 5. **Notifications push (F15, S)** : non modélisées — tokens devices à ajouter si le module est traité (`device_tokens`).
+6. **Ordre des statuts mission** : la séquence `preuve_deposee → en_route → livree` est contre-intuitive (une preuve déposée avant le départ ?). Proposition : `attribuee → en_cours → en_route → livree → preuve_deposee → confirmee`. **À confirmer avec Jeovani** avant de figer la machine à états.
 
 ### 3.5 Diagrammes MLD
 
-![MLD — noyau](diagrams/MLD-Partie-1.png)
+Diagramme draw.io : `drawio/MLD.drawio` — 3 pages :
 
-*Figure 4 — MLD partie 1 : users, requests, offers, missions, payments, otps, user_documents.*
+- **Page 1 « MLD 1 - Noyau »** : users, requests, offers, missions, payments, otps, user_documents
+- **Page 2 « MLD 2 - Communication »** : mission_steps, messages, alerts, reviews
+- **Page 3 « MLD 3 - Paiement append-only »** : payments / payment_entries + machine à états
 
-![MLD — communication](diagrams/MLD-Partie-2.png)
+## 4. Diagrammes de comportement (CDC §08)
 
-*Figure 5 — MLD partie 2 : mission_steps, messages, alerts, reviews.*
+Diagramme draw.io : `drawio/Comportements.drawio` — 4 pages :
 
-![MLD — paiement](diagrams/MLD-Partie-3.png)
-
-*Figure 6 — MLD partie 3 : payments / payment_entries (append-only).*
+- **« Etats - Mission »** : attribuee → en_cours → preuve_deposee → en_route → livree → confirmee ; litige et annulee en branches (ordre `preuve_deposee → en_route` à confirmer avec Jeovani)
+- **« Etats - Paiement »** : initie → attente_fonds → sequestre → versement_envoye → attente_confirmation → cloture ; litige depuis sequestre (contestation) ou attente_confirmation (non reçu / 72 h) ; chaque transition = une écriture `payment_entries`
+- **« Sequence - Paiement »** : client → API → PSP simulé (webhook HMAC) → PostgreSQL ; double confirmation par `code_remise` OTP
+- **« Sequence - Appel audio »** : `POST /missions/{id}/call-token` → jeton LiveKit court → room WebRTC via SFU/TURN ; l'API ne transporte jamais le média

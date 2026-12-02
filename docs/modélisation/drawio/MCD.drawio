@@ -1,0 +1,168 @@
+<mxfile host="app.diagrams.net" agent="Relais Diaspora" version="24.0.0">
+  <diagram name="MCD 1 - Coeur metier" id="mcd1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="U" value="&lt;b&gt;UTILISATEUR&lt;/b&gt;&lt;br&gt;#id&lt;br&gt;*pseudonyme (40)&lt;br&gt;*email (unique, jamais expose)&lt;br&gt;*mot_de_passe (hashe)&lt;br&gt;*role {client, intervenant, responsable, admin}&lt;br&gt;*statut {en_attente, valide, rejete, suspendu}&lt;br&gt;consentement_le&lt;br&gt;langue (defaut fr)&lt;br&gt;localisation : pays / ville / quartier&lt;br&gt;(referentiels listes controlees)&lt;br&gt;photo_chemin (avatar, disque prive)&lt;br&gt;supprime_le" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="250" height="290" as="geometry" />
+        </mxCell>
+
+        <mxCell id="D" value="&lt;b&gt;DEMANDE&lt;/b&gt;&lt;br&gt;#id&lt;br&gt;*type {course, service, maison, construction}&lt;br&gt;*titre&lt;br&gt;*description&lt;br&gt;lieu&lt;br&gt;budget_plafond (FCFA)&lt;br&gt;delai_souhaite&lt;br&gt;*statut {brouillon, publiee, attribuee, en_cours, cloturee, annulee}&lt;br&gt;details (jsonb par type)&lt;br&gt;dates techniques" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="430" y="40" width="290" height="310" as="geometry" />
+        </mxCell>
+
+        <mxCell id="OFFRE" value="&lt;b&gt;OFFRE&lt;/b&gt;&lt;br&gt;(association porteuse)&lt;br&gt;*prix (FCFA)&lt;br&gt;*delai&lt;br&gt;message&lt;br&gt;*statut {proposee, acceptee, refusee, retiree, expiree}" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=center;" vertex="1" parent="1">
+          <mxGeometry x="420" y="430" width="210" height="170" as="geometry" />
+        </mxCell>
+
+        <mxCell id="MISSION" value="&lt;b&gt;MISSION&lt;/b&gt;&lt;br&gt;(association porteuse)&lt;br&gt;*statut {attribuee, en_cours, preuve_deposee,&lt;br&gt;en_route, livree, confirmee, litige, annulee}&lt;br&gt;code_remise_hash&lt;br&gt;adresse_visible_le&lt;br&gt;cloturee_le" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=center;" vertex="1" parent="1">
+          <mxGeometry x="800" y="420" width="240" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="PAIEMENT" value="&lt;b&gt;PAIEMENT&lt;/b&gt;&lt;br&gt;(association porteuse)&lt;br&gt;*montant (FCFA, fige)&lt;br&gt;*statut {initie, attente_fonds, sequestre,&lt;br&gt;versement_envoye, attente_confirmation,&lt;br&gt;cloture, litige}&lt;br&gt;*cle_idempotence (unique)&lt;br&gt;preuve_remise" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=center;" vertex="1" parent="1">
+          <mxGeometry x="800" y="680" width="250" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ECRITURE" value="&lt;b&gt;ECRITURE&lt;/b&gt;&lt;br&gt;#id&lt;br&gt;*sens {debit, credit, blocage, deblocage}&lt;br&gt;*montant&lt;br&gt;*reference (PSP-…, HOOK-…)&lt;br&gt;*motif&lt;br&gt;*trace_le&lt;br&gt;&lt;i&gt;append-only : jamais UPDATE/DELETE&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="680" width="240" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_ud" value="client : U(1,1) - D(0,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="U" target="D">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_do" value="recoit les offres de : D(1,1) - OFFRE(0,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="D" target="OFFRE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_uo" value="propose (intervenant) : U(1,1) - OFFRE(0,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="U" target="OFFRE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_om" value="donne lieu a (max 1) : OFFRE(1,1) - MISSION(0,1)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="OFFRE" target="MISSION">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dm" value="une demande = une mission : D(1,1) - MISSION(0,1)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="D" target="MISSION">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mp" value="genere un paiement : MISSION(1,1) - PAIEMENT(0,1)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="MISSION" target="PAIEMENT">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pe" value="journalise : PAIEMENT(1,1) - ECRITURE(1,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="PAIEMENT" target="ECRITURE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note1" value="&lt;b&gt;Regles :&lt;/b&gt;&lt;br&gt;RG2 : une offre acceptee -&gt; mission, autres offres refusees (meme transaction)&lt;br&gt;RG3 : mission unique par offre acceptee et par demande&lt;br&gt;RG9 : paiement 6 etats + litige, cle_idempotence anti-rejeu&lt;br&gt;RG11 : montants entiers FCFA, ECRITURE append-only" style="text;html=1;align=left;verticalAlign=top;fontSize=11;fillColor=none;strokeColor=none;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="330" height="120" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram name="MCD 2 - Communication" id="mcd2">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="U2" value="&lt;b&gt;UTILISATEUR&lt;/b&gt;&lt;br&gt;#id&lt;br&gt;*pseudonyme&lt;br&gt;*role&lt;br&gt;*statut&lt;br&gt;(roles : client / intervenant /&lt;br&gt;responsable / admin)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="80" y="300" width="230" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="M2" value="&lt;b&gt;MISSION&lt;/b&gt;&lt;br&gt;#id&lt;br&gt;*statut&lt;br&gt;code_remise_hash&lt;br&gt;adresse_visible_le&lt;br&gt;cloturee_le" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="560" y="300" width="250" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="MESSAGE" value="&lt;b&gt;MESSAGE&lt;/b&gt;&lt;br&gt;(association porteuse)&lt;br&gt;*contenu (texte recu)&lt;br&gt;*contenu_affiche (version masquee)&lt;br&gt;*flag_contact (detecteur)&lt;br&gt;M : (1,1)-(0,N) ; U auteur : (0,N)-(1,N)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="120" y="80" width="300" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ETAPE" value="&lt;b&gt;ETAPE&lt;/b&gt;&lt;br&gt;(association porteuse)&lt;br&gt;*type {depart, etape, preuve, compte_rendu, litige}&lt;br&gt;commentaire&lt;br&gt;chemin_photo (EXIF suppr.)&lt;br&gt;*position&lt;br&gt;trace_le (horodatage serveur, non modifiable)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="540" y="80" width="300" height="170" as="geometry" />
+        </mxCell>
+
+        <mxCell id="AVIS" value="&lt;b&gt;AVIS&lt;/b&gt;&lt;br&gt;(association porteuse)&lt;br&gt;*note (1-5)&lt;br&gt;commentaire&lt;br&gt;M : (1,1)-(0,1) ; client : (1,1)-(0,N)&lt;br&gt;un avis = une mission, seulement apres cloture" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="950" y="120" width="280" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e2_mm" value="M(1,1) - MESSAGE(0,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="M2" target="MESSAGE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_um" value="auteur : U(0,N) - MESSAGE(1,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="U2" target="MESSAGE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_me" value="M(1,1) - ETAPE(1,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="M2" target="ETAPE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_ue" value="auteur : U(0,N) - ETAPE(1,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="U2" target="ETAPE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_mv" value="M(1,1) - AVIS(0,1)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="M2" target="AVIS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_uv" value="client : U(1,1) - AVIS(0,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="U2" target="AVIS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note2" value="&lt;b&gt;Regles :&lt;/b&gt;&lt;br&gt;RG7 : tout texte passe le detecteur de contacts avant diffusion&lt;br&gt;  -&gt; contenu_affiche masque + ALERTE creee (voir MCD 3)&lt;br&gt;ETAPE et MESSAGE : horodatage serveur trace_le, pas de UPDATE/DELETE" style="text;html=1;align=left;verticalAlign=top;fontSize=11;fillColor=none;strokeColor=none;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="400" height="90" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram name="MCD 3 - Moderation" id="mcd3">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="U3" value="&lt;b&gt;UTILISATEUR&lt;/b&gt;&lt;br&gt;#id&lt;br&gt;*pseudonyme&lt;br&gt;*role&lt;br&gt;*statut" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="60" y="200" width="220" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="OTP" value="&lt;b&gt;OTP&lt;/b&gt;&lt;br&gt;#id&lt;br&gt;*objet {inscription, remise, paiement}&lt;br&gt;*code_hash (jamais en clair)&lt;br&gt;*expire_le&lt;br&gt;consomme_le&lt;br&gt;tentatives (max 5)&lt;br&gt;user_id nullable (pre-inscription via email_cible)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="260" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="DOCUMENT" value="&lt;b&gt;DOCUMENT&lt;/b&gt;&lt;br&gt;#id&lt;br&gt;*type {cni, justificatif, autre}&lt;br&gt;*chemin (disque prive)&lt;br&gt;*statut {en_attente, accepte, refuse}&lt;br&gt;motif_refus" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="60" y="460" width="260" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ALERTE" value="&lt;b&gt;ALERTE&lt;/b&gt;&lt;br&gt;#id&lt;br&gt;*type {contact_coordonnees, contact_responsable,&lt;br&gt;contournement, recidive, litige}&lt;br&gt;*extrait (masque)&lt;br&gt;*score (0-1)&lt;br&gt;*statut {nouvelle, en_cours, traitee}&lt;br&gt;decision&lt;br&gt;traitee_le" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="520" y="120" width="280" height="220" as="geometry" />
+        </mxCell>
+
+        <mxCell id="MISSION3" value="&lt;b&gt;MISSION&lt;/b&gt;&lt;br&gt;#id&lt;br&gt;*statut" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="920" y="120" width="200" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="MESSAGE3" value="&lt;b&gt;MESSAGE&lt;/b&gt;&lt;br&gt;#id&lt;br&gt;*contenu_affiche&lt;br&gt;*flag_contact" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="920" y="360" width="200" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e3_uo" value="U(0,1) - OTP(0,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="U3" target="OTP">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_ud" value="U(1,1) - DOCUMENT(0,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="U3" target="DOCUMENT">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_au" value="VISE : ALERTE(1,1) - U(0,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="ALERTE" target="U3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_am" value="CONCERNE : ALERTE(0,1) - MISSION(0,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="ALERTE" target="MISSION3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_ams" value="CONCERNE : ALERTE(0,1) - MESSAGE(0,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="ALERTE" target="MESSAGE3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_at" value="TRAITEE_PAR : ALERTE(0,1) - U(0,N)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;startArrow=none;fontSize=11;strokeColor=#666666;" edge="1" parent="1" source="ALERTE" target="U3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note3" value="&lt;b&gt;Regles :&lt;/b&gt;&lt;br&gt;RG1 : intervenant 'valide' seulement apres controle d'un responsable sur DOCUMENT&lt;br&gt;RG5 : code_remise OTP usage unique, expire, verifiable par le client seulement&lt;br&gt;RG8 : 3 detections / 7 jours -&gt; alerte 'recidive' -&gt; suspension decidee par un humain&lt;br&gt;RG13 : OTP haches, expiration, tentatives bornees" style="text;html=1;align=left;verticalAlign=top;fontSize=11;fillColor=none;strokeColor=none;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="520" y="420" width="420" height="120" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

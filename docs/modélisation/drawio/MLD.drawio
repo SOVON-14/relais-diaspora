@@ -1,0 +1,143 @@
+<mxfile host="app.diagrams.net" agent="Relais Diaspora" version="24.0.0">
+  <diagram name="MLD 1 - Noyau" id="mld1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="T_users" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#dae8fc;font-weight:bold&quot;&gt;users&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;pseudonyme varchar(40) UNIQUE NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;email varchar(255) UNIQUE NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;password_hash varchar(255) NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;role varchar(20) CHECK (client|intervenant|responsable|admin)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;statut varchar(20) CHECK (en_attente|valide|rejete|suspendu)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;consentement_le timestamptz NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;langue varchar(5) DEFAULT 'fr'&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; pays_id bigint NULL -&gt; pays.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; ville_id bigint NULL -&gt; villes.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; quartier_id bigint NULL -&gt; quartiers.id (matching zone)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;photo_chemin varchar(255) NULL (disque prive)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;deleted_at timestamptz NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;created_at, updated_at timestamptz&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="280" height="380" as="geometry" />
+        </mxCell>
+
+        <mxCell id="T_requests" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#dae8fc;font-weight:bold&quot;&gt;requests&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; client_id bigint -&gt; users.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;type varchar(20) CHECK (course|service|maison|construction)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;titre varchar(140) NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;description text NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;lieu varchar(255) NOT NULL (libelle affiche)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; quartier_id bigint NULL -&gt; quartiers.id INDEX&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;budget_plafond int NULL CHECK &amp;gt; 0&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;delai_souhaite varchar(100) NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;statut varchar(20) CHECK (brouillon|publiee|attribuee|en_cours|cloturee|annulee)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;details jsonb NOT NULL DEFAULT '{}'&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;Index : (type, statut), (client_id, created_at DESC)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="420" y="40" width="300" height="330" as="geometry" />
+        </mxCell>
+
+        <mxCell id="T_offers" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#dae8fc;font-weight:bold&quot;&gt;offers&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; request_id bigint -&gt; requests.id CASCADE&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; intervenant_id bigint -&gt; users.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;prix int NOT NULL CHECK &amp;gt; 0&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;delai varchar(100) NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;message text NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;statut varchar(20) CHECK (proposee|acceptee|refusee|retiree|expiree)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;UNIQUE INDEX partiel : (request_id) WHERE statut='acceptee'&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="820" y="40" width="300" height="290" as="geometry" />
+        </mxCell>
+
+        <mxCell id="T_missions" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#dae8fc;font-weight:bold&quot;&gt;missions&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; offer_id bigint -&gt; offers.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; request_id bigint -&gt; requests.id UNIQUE&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;statut varchar(30) CHECK (attribuee|en_cours|preuve_deposee|en_route|livree|confirmee|litige|annulee)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;code_remise_hash varchar(255) NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;adresse_visible_le timestamptz NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;cloturee_le timestamptz NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;request_id UNIQUE : 1 demande = 1 mission&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="60" width="310" height="290" as="geometry" />
+        </mxCell>
+
+        <mxCell id="T_payments" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#dae8fc;font-weight:bold&quot;&gt;payments&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; mission_id bigint -&gt; missions.id UNIQUE&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;montant int NOT NULL CHECK &amp;gt; 0 (FCFA)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;statut varchar(30) CHECK (initie|attente_fonds|sequestre|versement_envoye|attente_confirmation|cloture|litige)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;cle_idempotence varchar(64) UNIQUE&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;preuve_remise varchar(255) NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;created_at, updated_at, cloturee_le&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;1 mission = 1 paiement max&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="430" width="320" height="270" as="geometry" />
+        </mxCell>
+
+        <mxCell id="T_otps" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#dae8fc;font-weight:bold&quot;&gt;otps&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; user_id bigint NULL -&gt; users.id SET NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;email_cible varchar(255) NULL (pre-inscription)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;objet varchar(20) CHECK (inscription|remise|paiement)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;code_hash varchar(255) NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;expire_le timestamptz NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;consomme_le timestamptz NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;tentatives smallint DEFAULT 0&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;created_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;RG13 : haches, expiration, tentatives bornees&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="420" y="430" width="300" height="290" as="geometry" />
+        </mxCell>
+
+        <mxCell id="T_user_documents" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#dae8fc;font-weight:bold&quot;&gt;user_documents&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; user_id bigint -&gt; users.id CASCADE&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;type varchar(20) CHECK (cni|justificatif|autre)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;chemin varchar(255) NOT NULL (disque prive)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;statut varchar(20) DEFAULT 'en_attente'&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;motif_refus text NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;created_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;RG1 : controle par responsable avant validation&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="300" height="250" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fk1" value="client_id" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#6C8EBF;" edge="1" parent="1" source="T_requests" target="T_users">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk2" value="request_id" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#6C8EBF;" edge="1" parent="1" source="T_offers" target="T_requests">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk3" value="intervenant_id" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#6C8EBF;" edge="1" parent="1" source="T_offers" target="T_users">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk4" value="offer_id" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#6C8EBF;" edge="1" parent="1" source="T_missions" target="T_offers">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk5" value="request_id (UNIQUE)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#6C8EBF;" edge="1" parent="1" source="T_missions" target="T_requests">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk6" value="mission_id (UNIQUE)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#6C8EBF;" edge="1" parent="1" source="T_payments" target="T_missions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk7" value="user_id NULL" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#6C8EBF;" edge="1" parent="1" source="T_otps" target="T_users">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk8" value="user_id" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#6C8EBF;" edge="1" parent="1" source="T_user_documents" target="T_users">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="T_pays" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#f5f5f5;font-weight:bold&quot;&gt;pays&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;iso_code varchar(2) UNIQUE (ex. TG)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;nom varchar(80) UNIQUE&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;referentiel — seeder&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;align=left;verticalAlign=top;spacing=4;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="830" y="380" width="290" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="T_villes" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#f5f5f5;font-weight:bold&quot;&gt;villes&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; pays_id bigint -&gt; pays.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;nom varchar(100)&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;UNIQUE(pays_id, nom)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;align=left;verticalAlign=top;spacing=4;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="830" y="510" width="290" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="T_quartiers" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#f5f5f5;font-weight:bold&quot;&gt;quartiers&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; ville_id bigint -&gt; villes.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;nom varchar(100)&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;UNIQUE(ville_id, nom) — cle du matching par zone&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;align=left;verticalAlign=top;spacing=4;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="830" y="660" width="290" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="fk9" value="pays_id" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#666666;dashed=1;" edge="1" parent="1" source="T_villes" target="T_pays">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk10" value="ville_id" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#666666;dashed=1;" edge="1" parent="1" source="T_quartiers" target="T_villes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note_mld1" value="&lt;b&gt;MLD — noyau (PostgreSQL 18)&lt;/b&gt;&lt;br&gt;Types : bigint IDENTITY, varchar+CHECK (pas d'ENUM natif), timestamptz, jsonb, numeric(4,3)&lt;br&gt;Referentiels pays/villes/quartiers (pointilles) : listes controlees par seeder,&lt;br&gt;users.pays_id/ville_id/quartier_id + requests.quartier_id = matching par zone&lt;br&gt;3FN verifiee — voir contenu.md §3.3" style="text;html=1;align=left;verticalAlign=top;fontSize=11;fillColor=none;strokeColor=none;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="720" width="560" height="70" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram name="MLD 2 - Communication" id="mld2">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="T_mission_steps" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#d5e8d4;font-weight:bold&quot;&gt;mission_steps&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; mission_id bigint -&gt; missions.id CASCADE&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; auteur_id bigint -&gt; users.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;type varchar(20) CHECK (depart|etape|preuve|compte_rendu|litige)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;commentaire text NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;chemin_photo varchar(255) NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;position smallint NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;trace_le timestamptz NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;frise temps reel : index (mission_id)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="300" height="280" as="geometry" />
+        </mxCell>
+
+        <mxCell id="T_messages" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#d5e8d4;font-weight:bold&quot;&gt;messages&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; mission_id bigint -&gt; missions.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; auteur_id bigint -&gt; users.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;contenu text NOT NULL (recu)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;contenu_affiche text NOT NULL (masque)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;flag_contact boolean DEFAULT false&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;trace_le timestamptz NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;Index (mission_id, trace_le) — pas d'UPDATE/DELETE (journal)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="420" y="60" width="300" height="270" as="geometry" />
+        </mxCell>
+
+        <mxCell id="T_alerts" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#d5e8d4;font-weight:bold&quot;&gt;alerts&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;type varchar(30) CHECK (contact_coordonnees|contact_responsable|contournement|recidive|litige)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; user_id bigint -&gt; users.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; mission_id bigint NULL -&gt; missions.id SET NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; message_id bigint NULL -&gt; messages.id SET NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;extrait varchar(140) NOT NULL (masque)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;score numeric(4,3) NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;statut varchar(20) CHECK (nouvelle|en_cours|traitee)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;decision text NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; traitee_par bigint NULL -&gt; users.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;created_at, traitee_le&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;cibles optionnelles : archivage meme si source purgee&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="820" y="60" width="320" height="340" as="geometry" />
+        </mxCell>
+
+        <mxCell id="T_reviews" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#d5e8d4;font-weight:bold&quot;&gt;reviews&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; mission_id bigint -&gt; missions.id UNIQUE&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; auteur_id bigint -&gt; users.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;note smallint CHECK (note BETWEEN 1 AND 5)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;commentaire text NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;trace_le timestamptz NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;RG12 : avis possible seulement apres paiement cloture&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="80" width="300" height="240" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fk21" value="mission_id" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#82B366;" edge="1" parent="1" source="T_mission_steps" target="T_mission_steps">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk22" value="mission_id" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#82B366;" edge="1" parent="1" source="T_messages" target="T_messages">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note_mld2" value="&lt;b&gt;MLD — communication &amp;amp; moderation&lt;/b&gt;&lt;br&gt;mission_steps : frise horodatee (preuves photo, compte-rendu)&lt;br&gt;messages : contenu brut + contenu_affiche (detecteur RG7)&lt;br&gt;alerts : file de moderation pour le back-office (responsable)&lt;br&gt;reviews : une mission = un avis, seulement apres cloture" style="text;html=1;align=left;verticalAlign=top;fontSize=11;fillColor=none;strokeColor=none;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="620" height="100" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram name="MLD 3 - Paiement append-only" id="mld3">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="P_payments" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#f8cecc;font-weight:bold&quot;&gt;payments&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; mission_id bigint -&gt; missions.id UNIQUE&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;montant int NOT NULL CHECK &amp;gt; 0 (FCFA)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;statut varchar(30) CHECK (initie|attente_fonds|sequestre|versement_envoye|attente_confirmation|cloture|litige)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;cle_idempotence varchar(64) UNIQUE NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;preuve_remise varchar(255) NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;created_at, updated_at, cloturee_le&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i&gt;Machine a etats : initie -&gt; attente_fonds -&gt; sequestre -&gt; versement_envoye -&gt; attente_confirmation -&gt; cloture&lt;br&gt;+ litige depuis sequestre (contestation) ou attente_confirmation (non recu / 72h)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B85450;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="360" height="320" as="geometry" />
+        </mxCell>
+
+        <mxCell id="P_entries" value="&lt;table style=&quot;border-collapse:collapse;width:100%&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#f8cecc;font-weight:bold&quot;&gt;payment_entries&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;PK&lt;/b&gt; id bigint IDENTITY&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;FK&lt;/b&gt; payment_id bigint -&gt; payments.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;sens varchar(20) CHECK (debit|credit|blocage|deblocage)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;montant int NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;reference varchar(100) NOT NULL (PSP-…, HOOK-…, REMISE-…)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;motif varchar(255) NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;trace_le timestamptz NOT NULL&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;i style=&quot;color:#B85450&quot;&gt;APPEND-ONLY : pas de updated_at, trigger BEFORE UPDATE OR DELETE -&gt; RAISE EXCEPTION,&lt;br&gt;role applicatif sans droit UPDATE/DELETE&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B85450;fontSize=11;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="520" y="80" width="380" height="300" as="geometry" />
+        </mxCell>
+
+        <mxCell id="P_flow" value="&lt;b&gt;Machine a etats du paiement&lt;/b&gt;&lt;br&gt;&lt;br&gt;initie -&gt; attente_fonds -&gt; sequestre -&gt; versement_envoye -&gt; attente_confirmation -&gt; cloture&lt;br&gt;&lt;br&gt;litige : depuis sequestre (contestation client) ou attente_confirmation (non-recu / 72h) -&gt; decision responsable tracee&lt;br&gt;&lt;br&gt;Double confirmation : client saisit code_remise (OTP hache, usage unique) puis intervenant confirme -&gt; cloture&lt;br&gt;&lt;br&gt;Anti double-effet : cle_idempotence UNIQUE + payment_entries append-only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9F9;strokeColor=#B85450;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="450" width="860" height="220" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fk31" value="payment_id" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#B85450;" edge="1" parent="1" source="P_entries" target="P_payments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

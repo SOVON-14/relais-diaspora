@@ -42,7 +42,7 @@ relais-diaspora/
 │   │   ├── Listeners/ + Events/     # MissionAccepted, PaymentStateChanged, ContactDetected
 │   │   └── Providers/
 │   ├── database/
-│   │   ├── migrations/              # 12 tables métier + Sanctum + jobs
+│   │   ├── migrations/              # 15 tables métier + Sanctum + jobs
 │   │   ├── seeders/                 # comptes démo : client, intervenant, responsable, admin
 │   │   └── factories/
 │   ├── storage/app/private/         # photos, reçus, pièces (disque privé)
@@ -108,13 +108,14 @@ relais-diaspora/
 ├── docs/                            # ── CONCEPTION & ARCHITECTURE ──
 │   ├── modélisation/                # MCD/MLD : contenu.md, Processus-MCD-MLD.docx,
 │   │   │                            #   Relais-Diaspora-MCD-MLD.{docx,pdf},
-│   │   │                            #   diagrams/, sources/*.puml, generate_diagrams.py
-│   │   └── dictionnaire-donnees.md  # (brouillon initial)
-│   ├── architecture/                # architecture-systeme.md, Architecture-Systeme.docx,
+│   │   │                            #   drawio/ (MCD.drawio, MLD.drawio, Comportements.drawio)
+│   ├── dictionnaire-donnees.md      # tables + colonnes (source de vérité données)
+│   ├── architecture/                # architecture-systeme.md, architecture-final-corrige.md,
+│   │   │                            #   Architecture_finale_Relais_Diaspora_structuree.docx (officiel),
 │   │   │                            #   diagrams/, generate_architecture.py
 │   ├── adr/                         # 0001-monolithe.md … 0007-psp-simule.md
 │   ├── securite/                    # checklist CDC prouvée, STRIDE, corpus résultats
-│   ├── conception/                  # personas, user stories, maquettes Figma (liens)
+│   ├── conception/                  # personas, user stories, cas d'utilisation
 │   └── exploitation/                # guide utilisateur 1 page, procédure retour arrière
 │
 ├── .github/

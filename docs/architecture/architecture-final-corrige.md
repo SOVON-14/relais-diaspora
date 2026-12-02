@@ -180,8 +180,8 @@ relais-diaspora/
 │   │   └── sources/
 │   ├── architecture/
 │   │   ├── architecture-systeme.md
-│   │   ├── Architecture-Systeme.docx
-│   │   ├── architecture-final-corrige.docx
+│   │   ├── architecture-final-corrige.md
+│   │   ├── Architecture_finale_Relais_Diaspora_structuree.docx (document officiel)
 │   │   └── diagrams/
 │   ├── adr/
 │   ├── securite/
@@ -266,7 +266,7 @@ Clés JSONB attendues dans `details` (validées par Form Request selon `type`) :
 
 | Type | Clés |
 |---|---|
-| `course` | `articles[] {nom, quantite}`, `epicerie` bool, `diplomatie` bool |
+| `course` | `articles[] {nom, quantite}`, `recu_achat` bool |
 | `service` | `categorie` (menage/bricolage/informatique/autre), `rendez_vous_le`, `adresse_intervention` |
 | `maison` | `periode_debut`, `periode_fin`, `frequence_visite`, `adresse` (masquée tant que non attribuée) |
 | `construction` | `chantier`, `devis_requis` bool, `budget_prevu` |
@@ -308,11 +308,11 @@ Le paiement est **simulé** pour la réalisation du projet. Le backend reste l'a
 |---|---|
 | `initie` | Le client lance le paiement (`POST /payments`, `cle_idempotence` unique). |
 | `attente_fonds` | Le simulateur PSP attend ou traite la confirmation de paiement. |
-| `seqestre` | Les fonds simulés sont bloqués ; la mission démarre. |
+| `sequestre` | Les fonds simulés sont bloqués ; la mission démarre. |
 | `versement_envoye` | Le client a validé la remise (code OTP de remise vérifié, `preuve_remise`). |
 | `attente_confirmation` | L'intervenant vérifie la réception de son paiement. |
 | `cloture` | Réception confirmée, reçu généré ; un avis devient possible. |
-| `litige` | Contestation depuis `seqestre`, ou non-reçu / délai 72 h dépassé depuis `attente_confirmation`. Un responsable verse ou rembourse ; la décision est tracée (`alerts.decision` + `payment_entries`). |
+| `litige` | Contestation depuis `sequestre`, ou non-reçu / délai 72 h dépassé depuis `attente_confirmation`. Un responsable verse ou rembourse ; la décision est tracée (`alerts.decision` + `payment_entries`). |
 
 Toute transition non prévue est refusée côté serveur (HTTP 422). Le `montant` est figé au moment du paiement (= prix de l'offre acceptée).
 
