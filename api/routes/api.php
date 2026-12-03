@@ -6,6 +6,7 @@ use App\Http\Controllers\RequestController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -17,6 +18,9 @@ Route::prefix('v1')->group(function () {
 
     // Listes dependantes publiques : utilisees par l'onboarding avant login.
     Route::get('/locations', [LocationController::class, 'index']);
+
+    // Webhook PSP public : l'authentification est la signature HMAC du corps.
+    Route::post('/webhooks/psp', [PaymentController::class, 'webhook'])->middleware('throttle:60,1');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -39,5 +43,11 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/missions/{mission}/messages', [MessageController::class, 'index']);
         Route::post('/missions/{mission}/messages', [MessageController::class, 'store'])->middleware('throttle:60,1');
+
+        Route::post('/payments', [PaymentController::class, 'store']);
+        Route::get('/payments/{payment}', [PaymentController::class, 'show']);
+        Route::post('/payments/{payment}/confirm-reception', [PaymentController::class, 'confirmReception']);
+        Route::post('/payments/{payment}/confirm-payout', [PaymentController::class, 'confirmPayout']);
+        Route::post('/payments/{payment}/dispute', [PaymentController::class, 'dispute']);
     });
 });
