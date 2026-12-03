@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\MissionController;
+use App\Http\Controllers\OfferController;
+use App\Http\Controllers\RequestController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LocationController;
 use Illuminate\Support\Facades\Route;
@@ -11,10 +14,26 @@ Route::prefix('v1')->group(function () {
         Route::post('/otp/verify', [AuthController::class, 'otpVerify']);
     });
 
+    // Listes dependantes publiques : utilisees par l'onboarding avant login.
+    Route::get('/locations', [LocationController::class, 'index']);
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
-    });
 
-    Route::get('/locations', [LocationController::class, 'index']);
+        Route::get('/requests', [RequestController::class, 'index']);
+        Route::post('/requests', [RequestController::class, 'store'])->middleware('throttle:20,1');
+        Route::get('/requests/{demande}', [RequestController::class, 'show']);
+        Route::patch('/requests/{demande}', [RequestController::class, 'update']);
+        Route::delete('/requests/{demande}', [RequestController::class, 'destroy']);
+
+        Route::post('/requests/{demande}/offers', [OfferController::class, 'store'])->middleware('throttle:20,1');
+        Route::post('/offers/{offer}/accept', [OfferController::class, 'accept']);
+        Route::post('/offers/{offer}/withdraw', [OfferController::class, 'withdraw']);
+
+        Route::get('/missions', [MissionController::class, 'index']);
+        Route::get('/missions/{mission}', [MissionController::class, 'show']);
+        Route::post('/missions/{mission}/steps', [MissionController::class, 'storeStep']);
+        Route::post('/missions/{mission}/remise', [MissionController::class, 'remise']);
+    });
 });
