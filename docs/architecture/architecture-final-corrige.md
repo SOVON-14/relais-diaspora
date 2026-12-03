@@ -1,27 +1,27 @@
-# RELAIS DIASPORA — Architecture système
+# RELAIS DIASPORA — Architecture systeme
 
 **Monorepo • Monolithe modulaire • API-first • PWA**
 
-Document éditable — destiné à guider l'implémentation, l'intégration et la livraison. Version 1.1 — harmonisée avec le MCD/MLD (`docs/modélisation/contenu.md`), qui fait foi pour le schéma des tables.
+Document editable — destine a guider l'implementation, l'integration et la livraison. Version 1.1 — harmonisee avec le MCD/MLD (`docs/modelisation/contenu.md`), qui fait foi pour le schema des tables.
 
 ---
 
 ## 1. Objet et principes directeurs
 
-Ce document présente l'architecture système pour Relais Diaspora. Elle reprend la structure monorepo et intègre les ajustements nécessaires pour clarifier les responsabilités, sécuriser les échanges et rendre le développement réalisable par deux développeurs en huit jours.
+Ce document presente l'architecture systeme pour Relais Diaspora. Elle reprend la structure monorepo et integre les ajustements necessaires pour clarifier les responsabilites, securiser les echanges et rendre le developpement realisable par deux developpeurs en huit jours.
 
-### 1.1 Décision d'architecture
+### 1.1 Decision d'architecture
 
-Relais Diaspora est construit sous la forme d'un **monolithe modulaire Laravel** exposant une API versionnée, consommée par une PWA React. Il ne faut pas transformer le projet en microservices : les modules métier restent dans une seule application backend et partagent une base PostgreSQL.
+Relais Diaspora est construit sous la forme d'un **monolithe modulaire Laravel** exposant une API versionnee, consommee par une PWA React. Il ne faut pas transformer le projet en microservices : les modules metier restent dans une seule application backend et partagent une base PostgreSQL.
 
-### 1.2 Principes à respecter
+### 1.2 Principes a respecter
 
-- **Monorepo** : un dépôt GitHub unique pour l'API, la PWA, l'infrastructure, les tests et la documentation.
-- **API-first** : le contrat `api/openapi.yaml` est la référence commune du frontend, du backend et de la collection Bruno.
-- **Monolithe modulaire** : responsabilités métier séparées sans multiplier les services déployables.
-- **Sécurité par défaut** : permissions par rôle et par ressource, stockage privé, secrets hors Git et réseaux internes.
-- **Livraison incrémentale** : chaque journée doit produire un incrément intégré et testable.
-- **Pragmatisme** : les fonctionnalités obligatoires passent avant les options et les bonus.
+- **Monorepo** : un depôt GitHub unique pour l'API, la PWA, l'infrastructure, les tests et la documentation.
+- **API-first** : le contrat `api/openapi.yaml` est la reference commune du frontend, du backend et de la collection Bruno.
+- **Monolithe modulaire** : responsabilites metier separees sans multiplier les services deployables.
+- **Securite par defaut** : permissions par rôle et par ressource, stockage prive, secrets hors Git et reseaux internes.
+- **Livraison incrementale** : chaque journee doit produire un increment integre et testable.
+- **Pragmatisme** : les fonctionnalites obligatoires passent avant les options et les bonus.
 
 ---
 
@@ -46,22 +46,22 @@ PWA React                     API Laravel 13
                     +--------------+--------------+
                     |              |              |
                     v              v              v
-                PostgreSQL       Redis       Stockage privé
+                PostgreSQL       Redis       Stockage prive
                                cache/queue    fichiers/photos
                                    |
                               Worker Laravel
 
 Appels audio : navigateur <---- WebRTC / TURN ----> LiveKit
-(chemin média distinct du proxy HTTP/WAF)
+(chemin media distinct du proxy HTTP/WAF)
 ```
 
-LiveKit est un composant séparé pour les flux audio WebRTC. Les échanges de signalisation et les médias ne doivent pas être traités comme de simples requêtes HTTP traversant le WAF : le endpoint `/api/v1/missions/{id}/call-token` délivre un jeton LiveKit de courte durée aux seuls participants de la mission.
+LiveKit est un composant separe pour les flux audio WebRTC. Les echanges de signalisation et les medias ne doivent pas être traites comme de simples requêtes HTTP traversant le WAF : le endpoint `/api/v1/missions/{id}/call-token` delivre un jeton LiveKit de courte duree aux seuls participants de la mission.
 
 ---
 
-## 3. Structure finale du dépôt GitHub
+## 3. Structure finale du depôt GitHub
 
-La structure ci-dessous constitue l'arborescence de référence. Les dossiers peuvent être créés progressivement selon le planning, mais les conventions de nommage doivent rester stables.
+La structure ci-dessous constitue l'arborescence de reference. Les dossiers peuvent être crees progressivement selon le planning, mais les conventions de nommage doivent rester stables.
 
 ```
 relais-diaspora/
@@ -80,10 +80,10 @@ relais-diaspora/
 │   ├── phpunit.xml
 │   ├── Pest.php
 │   ├── .env.example
-│   ├── openapi.yaml                  # Contrat API de référence
+│   ├── openapi.yaml                  # Contrat API de reference
 │   ├── routes/
 │   │   ├── api.php                   # Routes /api/v1
-│   │   ├── channels.php              # Autorisation des canaux privés
+│   │   ├── channels.php              # Autorisation des canaux prives
 │   │   └── web.php
 │   ├── app/
 │   │   ├── Http/
@@ -146,7 +146,7 @@ relais-diaspora/
 │   │   │   └── admin/
 │   │   ├── components/
 │   │   ├── lib/
-│   │   └── types/                    # Types générés depuis OpenAPI
+│   │   └── types/                    # Types generes depuis OpenAPI
 │   └── tests/
 │       ├── unit/
 │       └── e2e/
@@ -172,8 +172,8 @@ relais-diaspora/
 │   └── Admin/
 │
 ├── docs/
-│   ├── modélisation/
-│   │   ├── contenu.md                # MCD + MLD : référence du schéma
+│   ├── modelisation/
+│   │   ├── contenu.md                # MCD + MLD : reference du schema
 │   │   ├── Processus-MCD-MLD.docx
 │   │   ├── dictionnaire-donnees.md
 │   │   ├── diagrams/
@@ -207,44 +207,44 @@ relais-diaspora/
 
 ---
 
-## 4. Responsabilités des composants
+## 4. Responsabilites des composants
 
-| Composant | Responsabilité principale | Règles |
+| Composant | Responsabilite principale | Regles |
 |---|---|---|
-| `api/` | Authentification, règles métier, API, autorisations et persistance. | Aucune logique métier importante dans les contrôleurs. |
-| `front/` | Parcours utilisateurs, interfaces, formulaires, PWA et appels API. | Ne jamais considérer les contrôles frontend comme une sécurité suffisante. |
-| PostgreSQL | Stockage relationnel des données métier. | Contraintes, transactions et migrations versionnées. |
-| Redis | Cache, files de travaux et support temps réel si nécessaire. | Ne pas y stocker de secrets ou données métier durables. |
+| `api/` | Authentification, regles metier, API, autorisations et persistance. | Aucune logique metier importante dans les contrôleurs. |
+| `front/` | Parcours utilisateurs, interfaces, formulaires, PWA et appels API. | Ne jamais considerer les contrôles frontend comme une securite suffisante. |
+| PostgreSQL | Stockage relationnel des donnees metier. | Contraintes, transactions et migrations versionnees. |
+| Redis | Cache, files de travaux et support temps reel si necessaire. | Ne pas y stocker de secrets ou donnees metier durables. |
 | Nginx | Servir la PWA et router API/WebSocket vers les services internes. | Pas d'exposition directe de Laravel. |
-| WAF | Inspection HTTP/HTTPS avec ModSecurity et OWASP CRS. | Exclusions ciblées, documentées et testées. |
-| LiveKit | Transport des appels audio WebRTC. | Jetons courts générés côté serveur et droits vérifiés. |
-| Bruno | Scénarios reproductibles de test des endpoints. | Collection alignée sur OpenAPI. |
-| GitHub Actions | Lint, tests, contrôles de sécurité et builds. | Une PR ne fusionne pas si les contrôles obligatoires échouent. |
+| WAF | Inspection HTTP/HTTPS avec ModSecurity et OWASP CRS. | Exclusions ciblees, documentees et testees. |
+| LiveKit | Transport des appels audio WebRTC. | Jetons courts generes côte serveur et droits verifies. |
+| Bruno | Scenarios reproductibles de test des endpoints. | Collection alignee sur OpenAPI. |
+| GitHub Actions | Lint, tests, contrôles de securite et builds. | Une PR ne fusionne pas si les contrôles obligatoires echouent. |
 
 ---
 
 ## 5. Organisation interne du backend Laravel
 
-Règle de simplicité : créer une Action ou un Service lorsqu'il existe une responsabilité réelle. Éviter les classes vides, les abstractions prématurées et les couches qui ne font que transmettre les appels.
+Regle de simplicite : creer une Action ou un Service lorsqu'il existe une responsabilite reelle. eviter les classes vides, les abstractions prematurees et les couches qui ne font que transmettre les appels.
 
 | Couche | Emplacement | Rôle |
 |---|---|---|
-| Entrée HTTP | `Http/Controllers` | Recevoir la requête, appeler le cas d'utilisation et retourner la réponse. |
-| Validation | `Http/Requests` | Valider les données entrantes selon les règles et le type de demande. |
-| Cas d'utilisation | `Actions/` | Orchestrer une opération métier précise, par exemple accepter une offre. |
-| Logique réutilisable | `Services/` | Modération, messagerie, paiement, intégration LiveKit. |
-| Persistance | `Models/` | Représenter les entités et leurs relations. |
-| Autorisation | `Policies/` | Contrôler les droits selon le rôle et la ressource ciblée. |
-| Transitions | `StateMachines/` | Autoriser uniquement les changements d'état prévus. |
-| Asynchrone | `Jobs/`, `Events/`, `Listeners/` | Notifications, relances et traitements différés. |
+| Entree HTTP | `Http/Controllers` | Recevoir la requête, appeler le cas d'utilisation et retourner la reponse. |
+| Validation | `Http/Requests` | Valider les donnees entrantes selon les regles et le type de demande. |
+| Cas d'utilisation | `Actions/` | Orchestrer une operation metier precise, par exemple accepter une offre. |
+| Logique reutilisable | `Services/` | Moderation, messagerie, paiement, integration LiveKit. |
+| Persistance | `Models/` | Representer les entites et leurs relations. |
+| Autorisation | `Policies/` | Contrôler les droits selon le rôle et la ressource ciblee. |
+| Transitions | `StateMachines/` | Autoriser uniquement les changements d'etat prevus. |
+| Asynchrone | `Jobs/`, `Events/`, `Listeners/` | Notifications, relances et traitements differes. |
 
-**Tables métier (référence MLD)** : `users`, `user_documents`, `otps`, `requests`, `offers`, `missions`, `mission_steps`, `messages`, `alerts`, `payments`, `payment_entries`, `reviews`. Le détail des colonnes, types et contraintes est dans `docs/modélisation/contenu.md` §3.
+**Tables metier (reference MLD)** : `users`, `user_documents`, `otps`, `requests`, `offers`, `missions`, `mission_steps`, `messages`, `alerts`, `payments`, `payment_entries`, `reviews`. Le detail des colonnes, types et contraintes est dans `docs/modelisation/contenu.md` §3.
 
 ---
 
-## 6. Modèle des demandes à quatre types
+## 6. Modele des demandes a quatre types
 
-Le projet conserve un **moteur unique de demandes**. Les quatre types ne deviennent pas quatre modules ou quatre tables métier indépendantes. Les champs communs restent dans la table `requests` ; les informations spécifiques sont placées dans un champ JSONB `details`, validé côté serveur par type.
+Le projet conserve un **moteur unique de demandes**. Les quatre types ne deviennent pas quatre modules ou quatre tables metier independantes. Les champs communs restent dans la table `requests` ; les informations specifiques sont placees dans un champ JSONB `details`, valide côte serveur par type.
 
 ```
 requests
@@ -262,20 +262,20 @@ requests
 └── updated_at
 ```
 
-Clés JSONB attendues dans `details` (validées par Form Request selon `type`) :
+Cles JSONB attendues dans `details` (validees par Form Request selon `type`) :
 
-| Type | Clés |
+| Type | Cles |
 |---|---|
 | `course` | `articles[] {nom, quantite}`, `recu_achat` bool |
 | `service` | `categorie` (menage/bricolage/informatique/autre), `rendez_vous_le`, `adresse_intervention` |
-| `maison` | `periode_debut`, `periode_fin`, `frequence_visite`, `adresse` (masquée tant que non attribuée) |
+| `maison` | `periode_debut`, `periode_fin`, `frequence_visite`, `adresse` (masquee tant que non attribuee) |
 | `construction` | `chantier`, `devis_requis` bool, `budget_prevu` |
 
-Les règles de validation doivent être strictes : une demande de construction ne doit pas accepter les propriétés réservées à une course. Les champs utilisés pour rechercher, filtrer, trier ou établir des relations doivent rester des colonnes structurées plutôt que d'être enfouis dans JSONB.
+Les regles de validation doivent être strictes : une demande de construction ne doit pas accepter les proprietes reservees a une course. Les champs utilises pour rechercher, filtrer, trier ou etablir des relations doivent rester des colonnes structurees plutôt que d'être enfouis dans JSONB.
 
 ---
 
-## 7. Modération et détection des coordonnées
+## 7. Moderation et detection des coordonnees
 
 ```
 Services/Moderation/
@@ -287,175 +287,175 @@ Services/Moderation/
 └── ModerationLogger.php
 ```
 
-Pipeline recommandé : **réception → normalisation → règles → score → décision → journalisation**.
+Pipeline recommande : **reception → normalisation → regles → score → decision → journalisation**.
 
-- La modération est centralisée côté backend et exécutée **avant la diffusion** du contenu.
-- Les contenus concernés : messages du chat, descriptions de demandes, commentaires d'étapes, avis, messages d'offres.
-- Décisions : `autoriser`, `masquer` (`contenu_affiche` caviardé + `flag_contact=true`), `alerter` (contact de responsable, contournement, récidive → `alerts`).
-- Récidive : 3 détections en 7 jours (paramétrable) → restriction décidée par un humain.
-- Tester les faux positifs : prix, quantités, dates, références et numéros de commande doivent passer.
-- Corpus : `api/tests/Corpus/detection-corpus.json` — 60 messages (30 à bloquer, 30 légitimes). Objectifs : **rappel ≥ 90 %, précision ≥ 85 %**, mesurés par `scripts/detect-eval.py`.
+- La moderation est centralisee côte backend et executee **avant la diffusion** du contenu.
+- Les contenus concernes : messages du chat, descriptions de demandes, commentaires d'etapes, avis, messages d'offres.
+- Decisions : `autoriser`, `masquer` (`contenu_affiche` caviarde + `flag_contact=true`), `alerter` (contact de responsable, contournement, recidive → `alerts`).
+- Recidive : 3 detections en 7 jours (parametrable) → restriction decidee par un humain.
+- Tester les faux positifs : prix, quantites, dates, references et numeros de commande doivent passer.
+- Corpus : `api/tests/Corpus/detection-corpus.json` — 60 messages (30 a bloquer, 30 legitimes). Objectifs : **rappel ≥ 90 %, precision ≥ 85 %**, mesures par `scripts/detect-eval.py`.
 
 ---
 
-## 8. Paiement : états, contrôles et traçabilité
+## 8. Paiement : etats, contrôles et traçabilite
 
-Le paiement est **simulé** pour la réalisation du projet. Le backend reste l'autorité sur l'état du paiement ; le frontend ne peut pas déclarer lui-même une transaction comme réussie ou clôturée.
+Le paiement est **simule** pour la realisation du projet. Le backend reste l'autorite sur l'etat du paiement ; le frontend ne peut pas declarer lui-même une transaction comme reussie ou clôturee.
 
-### 8.1 Machine à états
+### 8.1 Machine a etats
 
-| État | Signification |
+| etat | Signification |
 |---|---|
 | `initie` | Le client lance le paiement (`POST /payments`, `cle_idempotence` unique). |
 | `attente_fonds` | Le simulateur PSP attend ou traite la confirmation de paiement. |
-| `sequestre` | Les fonds simulés sont bloqués ; la mission démarre. |
-| `versement_envoye` | Le client a validé la remise (code OTP de remise vérifié, `preuve_remise`). |
-| `attente_confirmation` | L'intervenant vérifie la réception de son paiement. |
-| `cloture` | Réception confirmée, reçu généré ; un avis devient possible. |
-| `litige` | Contestation depuis `sequestre`, ou non-reçu / délai 72 h dépassé depuis `attente_confirmation`. Un responsable verse ou rembourse ; la décision est tracée (`alerts.decision` + `payment_entries`). |
+| `sequestre` | Les fonds simules sont bloques ; la mission demarre. |
+| `versement_envoye` | Le client a valide la remise (code OTP de remise verifie, `preuve_remise`). |
+| `attente_confirmation` | L'intervenant verifie la reception de son paiement. |
+| `cloture` | Reception confirmee, reçu genere ; un avis devient possible. |
+| `litige` | Contestation depuis `sequestre`, ou non-reçu / delai 72 h depasse depuis `attente_confirmation`. Un responsable verse ou rembourse ; la decision est tracee (`alerts.decision` + `payment_entries`). |
 
-Toute transition non prévue est refusée côté serveur (HTTP 422). Le `montant` est figé au moment du paiement (= prix de l'offre acceptée).
+Toute transition non prevue est refusee côte serveur (HTTP 422). Le `montant` est fige au moment du paiement (= prix de l'offre acceptee).
 
 ### 8.2 Contrôles
 
-- Transitions contrôlées par `PaymentStateMachine`.
-- Webhooks authentifiés par **signature HMAC** + horodatage vérifié ; endpoint `POST /api/v1/webhooks/psp`.
-- Événements entrants traités de manière **idempotente** (`cle_idempotence` unique) : un double clic ou un webhook rejoué ne produit qu'un seul effet.
-- Écritures historisées dans `payment_entries` : **append-only** — pas d'`updated_at`, trigger `BEFORE UPDATE OR DELETE → RAISE`, rôle DB sans droits d'écriture.
-- Le litige est un parcours distinct avec décision du responsable ; il ne doit pas provoquer une clôture automatique.
-- Les confirmations par OTP restent simulées et doivent être clairement présentées comme telles.
-- Le code de remise (`missions.code_remise_hash`, OTP haché à usage unique) valide la livraison avant `versement_envoye`.
+- Transitions contrôlees par `PaymentStateMachine`.
+- Webhooks authentifies par **signature HMAC** + horodatage verifie ; endpoint `POST /api/v1/webhooks/psp`.
+- evenements entrants traites de maniere **idempotente** (`cle_idempotence` unique) : un double clic ou un webhook rejoue ne produit qu'un seul effet.
+- ecritures historisees dans `payment_entries` : **append-only** — pas d'`updated_at`, trigger `BEFORE UPDATE OR DELETE → RAISE`, rôle DB sans droits d'ecriture.
+- Le litige est un parcours distinct avec decision du responsable ; il ne doit pas provoquer une clôture automatique.
+- Les confirmations par OTP restent simulees et doivent être clairement presentees comme telles.
+- Le code de remise (`missions.code_remise_hash`, OTP hache a usage unique) valide la livraison avant `versement_envoye`.
 
 ---
 
-## 9. Stockage privé et sécurité des fichiers
+## 9. Stockage prive et securite des fichiers
 
-- Les photos de mission, reçus et pièces (`user_documents`) sont conservés sur un **disque privé** ou un volume Docker non exposé (`storage/app/private`).
-- Aucun accès HTTP direct au répertoire `storage/app/private`.
-- Le téléchargement passe par une route backend qui vérifie l'identité et les autorisations sur la ressource.
-- Valider le type MIME réel, la taille et les extensions autorisées.
-- Retirer les métadonnées EXIF des images ; l'horodatage faisant foi est celui du serveur (`trace_le`), jamais celui de l'appareil.
-- Ne jamais inclure de secrets, clés privées ou mots de passe dans Git, les images Docker ou les fichiers de configuration versionnés.
+- Les photos de mission, reçus et pieces (`user_documents`) sont conserves sur un **disque prive** ou un volume Docker non expose (`storage/app/private`).
+- Aucun acces HTTP direct au repertoire `storage/app/private`.
+- Le telechargement passe par une route backend qui verifie l'identite et les autorisations sur la ressource.
+- Valider le type MIME reel, la taille et les extensions autorisees.
+- Retirer les metadonnees EXIF des images ; l'horodatage faisant foi est celui du serveur (`trace_le`), jamais celui de l'appareil.
+- Ne jamais inclure de secrets, cles privees ou mots de passe dans Git, les images Docker ou les fichiers de configuration versionnes.
 
 ---
 
-## 10. Réseaux Docker et exposition des ports
+## 10. Reseaux Docker et exposition des ports
 
-Les trois réseaux `edge`, `app` et `data` doivent être définis dans `docker-compose.yml`. Le cloisonnement doit être vérifié par la configuration effective des services, et non uniquement par les noms des réseaux.
+Les trois reseaux `edge`, `app` et `data` doivent être definis dans `docker-compose.yml`. Le cloisonnement doit être verifie par la configuration effective des services, et non uniquement par les noms des reseaux.
 
-- Ne publier aucun port PostgreSQL ou Redis vers Internet ou l'hôte en environnement de démonstration, sauf besoin local explicitement contrôlé. Le réseau `data` est `internal: true`.
-- L'API Laravel ne doit pas être directement exposée à Internet.
+- Ne publier aucun port PostgreSQL ou Redis vers Internet ou l'hôte en environnement de demonstration, sauf besoin local explicitement contrôle. Le reseau `data` est `internal: true`.
+- L'API Laravel ne doit pas être directement exposee a Internet.
 - Nginx relaie les routes `/api` et les WebSockets vers les services internes.
-- LiveKit nécessite les ports et protocoles média appropriés ; ne pas faire passer les flux audio WebRTC par le WAF HTTP. En local, LiveKit tourne en conteneur en mode développement ; en ligne, HTTPS est obligatoire (micro + installation PWA).
-- Le WAF n'inspecte ni le WebSocket ni le WebRTC : le chat transite par l'API REST et chaque message est revalidé côté serveur — le WAF ne remplace jamais la validation métier.
-- Documenter les dépendances réseau exactes et tester qu'un conteneur non autorisé ne peut pas joindre PostgreSQL ou Redis.
+- LiveKit necessite les ports et protocoles media appropries ; ne pas faire passer les flux audio WebRTC par le WAF HTTP. En local, LiveKit tourne en conteneur en mode developpement ; en ligne, HTTPS est obligatoire (micro + installation PWA).
+- Le WAF n'inspecte ni le WebSocket ni le WebRTC : le chat transite par l'API REST et chaque message est revalide côte serveur — le WAF ne remplace jamais la validation metier.
+- Documenter les dependances reseau exactes et tester qu'un conteneur non autorise ne peut pas joindre PostgreSQL ou Redis.
 
 ---
 
-## 11. Stratégie PWA et mode hors connexion
+## 11. Strategie PWA et mode hors connexion
 
-- La PWA doit fournir une page hors connexion explicite (`offline.html`) et un comportement compréhensible lorsque le réseau est indisponible.
-- Les actions sensibles (paiement, confirmation, dépôt de preuve) doivent attendre une connexion et une validation serveur.
-- Les missions autorisées sont consultables hors ligne, limitées aux données minimales déjà autorisées (IndexedDB).
+- La PWA doit fournir une page hors connexion explicite (`offline.html`) et un comportement comprehensible lorsque le reseau est indisponible.
+- Les actions sensibles (paiement, confirmation, depôt de preuve) doivent attendre une connexion et une validation serveur.
+- Les missions autorisees sont consultables hors ligne, limitees aux donnees minimales deja autorisees (IndexedDB).
 
-| Type de contenu | Comportement hors connexion recommandé |
+| Type de contenu | Comportement hors connexion recommande |
 |---|---|
 | Pages publiques et ressources statiques | Mise en cache possible. |
-| Missions autorisées | Consultation hors ligne limitée aux données minimales et déjà autorisées. |
-| Messages privés | Pas de mise en cache persistante par défaut. |
-| Paiements et opérations financières | Aucune opération hors ligne ; synchronisation/validation en ligne requise. |
+| Missions autorisees | Consultation hors ligne limitee aux donnees minimales et deja autorisees. |
+| Messages prives | Pas de mise en cache persistante par defaut. |
+| Paiements et operations financieres | Aucune operation hors ligne ; synchronisation/validation en ligne requise. |
 | Jetons d'authentification | Ne pas placer dans le cache Workbox ou le cache HTTP. |
-| Documents confidentiels | Pas de cache public ; téléchargement protégé et contrôlé. |
+| Documents confidentiels | Pas de cache public ; telechargement protege et contrôle. |
 
 ---
 
-## 12. Contrat API, génération des types et Bruno
+## 12. Contrat API, generation des types et Bruno
 
-- `api/openapi.yaml` est la source de vérité des endpoints, paramètres, schémas, réponses et erreurs.
-- Après toute modification du contrat, régénérer les types TypeScript dans `front/src/types`.
-- Mettre à jour la collection Bruno et les exemples de requêtes concernés.
+- `api/openapi.yaml` est la source de verite des endpoints, parametres, schemas, reponses et erreurs.
+- Apres toute modification du contrat, regenerer les types TypeScript dans `front/src/types`.
+- Mettre a jour la collection Bruno et les exemples de requêtes concernes.
 - Versionner l'API sous `/api/v1`.
-- Utiliser des réponses cohérentes et ne jamais exposer les e-mails ou numéros de téléphone dans les API Resources — un test automatisé le prouve.
-- Documenter les erreurs de validation, d'autorisation, de conflit et de limitation de débit.
+- Utiliser des reponses coherentes et ne jamais exposer les e-mails ou numeros de telephone dans les API Resources — un test automatise le prouve.
+- Documenter les erreurs de validation, d'autorisation, de conflit et de limitation de debit.
 
 ---
 
-## 13. Tests et intégration continue
+## 13. Tests et integration continue
 
-Pipeline conseillé : contrôles de formatage et lint → analyse statique → tests unitaires et fonctionnels → build frontend/backend → contrôles de sécurité → tests E2E lorsque l'environnement CI le permet.
+Pipeline conseille : contrôles de formatage et lint → analyse statique → tests unitaires et fonctionnels → build frontend/backend → contrôles de securite → tests E2E lorsque l'environnement CI le permet.
 
 | Niveau | Outil | Contrôles prioritaires |
 |---|---|---|
-| Backend | Pest | Authentification, permissions, demandes, offres, missions, paiement, webhooks, modération. |
+| Backend | Pest | Authentification, permissions, demandes, offres, missions, paiement, webhooks, moderation. |
 | Frontend | Vitest | Composants, hooks, validation et formatage. |
-| Parcours utilisateur | Playwright | Parcours de demande, offre, mission et message bloqué. |
-| API manuelle/reproductible | Bruno | Scénarios API documentés et réutilisables. |
-| Qualité code | Pint, ESLint, Larastan | Formatage, lint et analyse statique. |
-| Sécurité | Gitleaks, Trivy, tests WAF | Secrets, images vulnérables et comportements de filtrage. |
-| Performance/accessibilité | Lighthouse | Mesures et preuves conformes aux objectifs retenus (≥ 90). |
+| Parcours utilisateur | Playwright | Parcours de demande, offre, mission et message bloque. |
+| API manuelle/reproductible | Bruno | Scenarios API documentes et reutilisables. |
+| Qualite code | Pint, ESLint, Larastan | Formatage, lint et analyse statique. |
+| Securite | Gitleaks, Trivy, tests WAF | Secrets, images vulnerables et comportements de filtrage. |
+| Performance/accessibilite | Lighthouse | Mesures et preuves conformes aux objectifs retenus (≥ 90). |
 
 ---
 
-## 14. Organisation Git et règles de collaboration
+## 14. Organisation Git et regles de collaboration
 
-- `CODEOWNERS` aide à désigner les relecteurs, mais ne rend pas à lui seul la revue obligatoire. Configurer également les règles de protection de branche GitHub : approbation requise et contrôles CI requis.
+- `CODEOWNERS` aide a designer les relecteurs, mais ne rend pas a lui seul la revue obligatoire. Configurer egalement les regles de protection de branche GitHub : approbation requise et contrôles CI requis.
 
-| Règle | Application |
+| Regle | Application |
 |---|---|
-| Branche `main` | Protégée ; aucun push direct. |
-| Branches de travail | `feat/jX-module` pour les fonctionnalités et `fix/description` pour les corrections. |
-| Pull Request | Une PR correspond à une fonctionnalité ou à un changement cohérent. |
-| Relecture croisée | L'autre membre relit avant le merge. |
-| CI | Les contrôles requis doivent réussir avant fusion. |
-| Secrets | Aucun `.env` réel, mot de passe, clé ou jeton dans Git. |
-| Commits | Petits commits descriptifs, réguliers et associés à une tâche Trello. |
+| Branche `main` | Protegee ; aucun push direct. |
+| Branches de travail | `feat/jX-module` pour les fonctionnalites et `fix/description` pour les corrections. |
+| Pull Request | Une PR correspond a une fonctionnalite ou a un changement coherent. |
+| Relecture croisee | L'autre membre relit avant le merge. |
+| CI | Les contrôles requis doivent reussir avant fusion. |
+| Secrets | Aucun `.env` reel, mot de passe, cle ou jeton dans Git. |
+| Commits | Petits commits descriptifs, reguliers et associes a une tâche Trello. |
 
 ---
 
-## 15. Périmètre de livraison sur huit jours
+## 15. Perimetre de livraison sur huit jours
 
-| Jour | Résultat attendu | Priorité |
+| Jour | Resultat attendu | Priorite |
 |---|---|---|
-| J1 | Architecture, modélisation, maquettes, contrat OpenAPI initial, dépôt et backlog. | Fondation |
+| J1 | Architecture, modelisation, maquettes, contrat OpenAPI initial, depôt et backlog. | Fondation |
 | J2 | Socle Laravel/React, PostgreSQL, authentification, Docker et CI initiale. | Obligatoire |
-| J3 | Demandes à quatre types, offres et interfaces associées. | Obligatoire |
-| J4 | Cycle de mission, étapes, preuves et confirmation de remise. | Obligatoire |
-| J5 | Messagerie temps réel, détection des contacts et corpus de tests. *(rôles inversés)* | Obligatoire |
-| J6 | Paiement simulé, confirmations, webhooks et litiges. | Obligatoire |
-| J7 | Appels audio LiveKit, PWA hors ligne, sécurité et tests E2E. | Obligatoire |
-| J8 | Recette finale, corrections, documentation, déploiement et soutenance. | Livraison |
+| J3 | Demandes a quatre types, offres et interfaces associees. | Obligatoire |
+| J4 | Cycle de mission, etapes, preuves et confirmation de remise. | Obligatoire |
+| J5 | Messagerie temps reel, detection des contacts et corpus de tests. *(rôles inverses)* | Obligatoire |
+| J6 | Paiement simule, confirmations, webhooks et litiges. | Obligatoire |
+| J7 | Appels audio LiveKit, PWA hors ligne, securite et tests E2E. | Obligatoire |
+| J8 | Recette finale, corrections, documentation, deploiement et soutenance. | Livraison |
 
-Les fonctionnalités secondaires et bonus (F15 notifications push, F16 avis/jalons avancés, classifieur Python, appel vidéo, supervision) ne doivent être abordées qu'après stabilisation des fonctionnalités obligatoires. En cas de retard, réduire le périmètre optionnel plutôt que supprimer les tests ou les contrôles de sécurité essentiels.
+Les fonctionnalites secondaires et bonus (F15 notifications push, F16 avis/jalons avances, classifieur Python, appel video, supervision) ne doivent être abordees qu'apres stabilisation des fonctionnalites obligatoires. En cas de retard, reduire le perimetre optionnel plutôt que supprimer les tests ou les contrôles de securite essentiels.
 
 ---
 
 ## 16. Checklist de validation de l'architecture
 
-- ☐ Le dépôt contient `api/`, `front/`, `infra/`, `docs/`, `bruno/`, `scripts/` et `.github/`.
+- ☐ Le depôt contient `api/`, `front/`, `infra/`, `docs/`, `bruno/`, `scripts/` et `.github/`.
 - ☐ Le backend est un monolithe modulaire Laravel et non un ensemble de microservices.
-- ☐ Le contrat OpenAPI est versionné et utilisé par le frontend et Bruno.
-- ☐ Les demandes partagent un moteur unique avec validation spécifique à chaque type.
-- ☐ Les autorisations sont vérifiées côté backend par rôle et par ressource.
-- ☐ La modération intervient avant la diffusion des contenus concernés.
-- ☐ Les transitions de mission et de paiement sont contrôlées côté serveur.
+- ☐ Le contrat OpenAPI est versionne et utilise par le frontend et Bruno.
+- ☐ Les demandes partagent un moteur unique avec validation specifique a chaque type.
+- ☐ Les autorisations sont verifiees côte backend par rôle et par ressource.
+- ☐ La moderation intervient avant la diffusion des contenus concernes.
+- ☐ Les transitions de mission et de paiement sont contrôlees côte serveur.
 - ☐ `payment_entries` est append-only (trigger + droits DB).
-- ☐ `missions.code_remise_hash` est un OTP haché à usage unique.
-- ☐ Les fichiers sensibles sont privés et servis après contrôle d'accès.
-- ☐ Les réseaux edge/app/data sont réellement cloisonnés.
-- ☐ PostgreSQL et Redis ne publient pas de ports non nécessaires.
-- ☐ Les flux LiveKit/WebRTC disposent de leurs ports média dédiés.
-- ☐ La PWA ne met pas en cache les données sensibles ou les jetons.
-- ☐ Les tests backend, frontend et E2E sont présents et exécutables.
+- ☐ `missions.code_remise_hash` est un OTP hache a usage unique.
+- ☐ Les fichiers sensibles sont prives et servis apres contrôle d'acces.
+- ☐ Les reseaux edge/app/data sont reellement cloisonnes.
+- ☐ PostgreSQL et Redis ne publient pas de ports non necessaires.
+- ☐ Les flux LiveKit/WebRTC disposent de leurs ports media dedies.
+- ☐ La PWA ne met pas en cache les donnees sensibles ou les jetons.
+- ☐ Les tests backend, frontend et E2E sont presents et executables.
 - ☐ La protection de `main` impose revue et contrôles CI.
-- ☐ Les secrets sont absents du dépôt et contrôlés par Gitleaks.
+- ☐ Les secrets sont absents du depôt et contrôles par Gitleaks.
 
 ---
 
-## 17. Décision finale
+## 17. Decision finale
 
-Architecture retenue : **monorepo, monolithe modulaire Laravel, API REST versionnée, PWA React, PostgreSQL, Redis, Docker avec trois réseaux cloisonnés, WAF ModSecurity/OWASP CRS, LiveKit pour l'audio, OpenAPI comme contrat de référence et pipeline GitHub Actions.**
+Architecture retenue : **monorepo, monolithe modulaire Laravel, API REST versionnee, PWA React, PostgreSQL, Redis, Docker avec trois reseaux cloisonnes, WAF ModSecurity/OWASP CRS, LiveKit pour l'audio, OpenAPI comme contrat de reference et pipeline GitHub Actions.**
 
-Le schéma des tables fait foi dans `docs/modélisation/contenu.md` (MCD/MLD) ; les choix structurants sont tracés dans `docs/adr/`. Toute modification importante doit être discutée par les deux développeurs, documentée et, si elle modifie une décision structurante, enregistrée dans `docs/adr/`.
+Le schema des tables fait foi dans `docs/modelisation/contenu.md` (MCD/MLD) ; les choix structurants sont traces dans `docs/adr/`. Toute modification importante doit être discutee par les deux developpeurs, documentee et, si elle modifie une decision structurante, enregistree dans `docs/adr/`.
 
 ---
 
@@ -463,18 +463,18 @@ Le schéma des tables fait foi dans `docs/modélisation/contenu.md` (MCD/MLD) ; 
 
 | Terme | Explication simple |
 |---|---|
-| Monorepo | Un seul dépôt Git contenant plusieurs parties du même projet. |
-| Monolithe modulaire | Une seule application déployable, organisée en modules métier séparés. |
-| API-first | Le contrat d'API est défini avant ou en parallèle de l'implémentation. |
-| OpenAPI | Format standard pour décrire les routes, entrées et réponses d'une API. |
+| Monorepo | Un seul depôt Git contenant plusieurs parties du même projet. |
+| Monolithe modulaire | Une seule application deployable, organisee en modules metier separes. |
+| API-first | Le contrat d'API est defini avant ou en parallele de l'implementation. |
+| OpenAPI | Format standard pour decrire les routes, entrees et reponses d'une API. |
 | PWA | Application web installable qui peut fournir certaines fonctions hors connexion. |
-| JSONB | Type PostgreSQL permettant de stocker des données JSON avec des capacités d'indexation. |
-| Idempotence | Une même opération répétée ne doit pas produire plusieurs effets indésirables. |
-| Webhook | Notification HTTP envoyée par un système à un autre lorsqu'un événement survient. |
-| HMAC | Mécanisme de signature permettant de vérifier l'authenticité et l'intégrité d'un message. |
-| WAF | Pare-feu applicatif qui inspecte les requêtes HTTP pour détecter des attaques. |
-| WebRTC | Technologie permettant des communications audio/vidéo en temps réel entre navigateurs. |
-| TURN | Service relais utilisé lorsque deux participants ne peuvent pas établir directement une connexion média. |
-| CI/CD | Automatisation des vérifications, tests, builds et éventuellement déploiements. |
-| BOLA | Faille où un utilisateur accède à une ressource appartenant à un autre utilisateur faute de contrôle d'autorisation. |
-| Append-only | Table dont les lignes ne peuvent être ni modifiées ni supprimées (journal). |
+| JSONB | Type PostgreSQL permettant de stocker des donnees JSON avec des capacites d'indexation. |
+| Idempotence | Une même operation repetee ne doit pas produire plusieurs effets indesirables. |
+| Webhook | Notification HTTP envoyee par un systeme a un autre lorsqu'un evenement survient. |
+| HMAC | Mecanisme de signature permettant de verifier l'authenticite et l'integrite d'un message. |
+| WAF | Pare-feu applicatif qui inspecte les requêtes HTTP pour detecter des attaques. |
+| WebRTC | Technologie permettant des communications audio/video en temps reel entre navigateurs. |
+| TURN | Service relais utilise lorsque deux participants ne peuvent pas etablir directement une connexion media. |
+| CI/CD | Automatisation des verifications, tests, builds et eventuellement deploiements. |
+| BOLA | Faille où un utilisateur accede a une ressource appartenant a un autre utilisateur faute de contrôle d'autorisation. |
+| Append-only | Table dont les lignes ne peuvent être ni modifiees ni supprimees (journal). |

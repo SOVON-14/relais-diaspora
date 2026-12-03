@@ -30,7 +30,7 @@ front/test-results/
 # Docker
 *.log
 
-# OS / éditeurs
+# OS / editeurs
 .DS_Store
 Thumbs.db
 .idea/

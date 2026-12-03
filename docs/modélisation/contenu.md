@@ -1,55 +1,55 @@
-# Relais Diaspora — Modélisation MCD / MLD
+# Relais Diaspora — Modelisation MCD / MLD
 
-**Projet de fin de séquence — 8 jours — binôme**
+**Projet de fin de sequence — 8 jours — binôme**
 
-Document de référence pour l'équipe de développement. Méthode : **Merise** (MCD conceptuel → MLD relationnel). Base cible : **PostgreSQL 18**. Projet : PWA de services à distance (courses, services, maisons vides, suivi de construction) avec paiement séquestré simulé, chat, appel audio et protection des contacts.
+Document de reference pour l'equipe de developpement. Methode : **Merise** (MCD conceptuel → MLD relationnel). Base cible : **PostgreSQL 18**. Projet : PWA de services a distance (courses, services, maisons vides, suivi de construction) avec paiement sequestre simule, chat, appel audio et protection des contacts.
 
-**Livrables associés** : diagrammes éditables draw.io dans `drawio/` (`MCD.drawio`, `MLD.drawio` et `Comportements.drawio` — ouvrables et modifiables sur app.diagrams.net), document DOCX/PDF de présentation.
+**Livrables associes** : diagrammes editables draw.io dans `drawio/` (`MCD.drawio`, `MLD.drawio` et `Comportements.drawio` — ouvrables et modifiables sur app.diagrams.net), document DOCX/PDF de presentation.
 
 ---
 
 ## 1. Analyse des besoins fonctionnels
 
-Les modules du cahier des charges (M = obligatoire) et les données qu'ils exigent :
+Les modules du cahier des charges (M = obligatoire) et les donnees qu'ils exigent :
 
-| Module | Données nécessaires |
+| Module | Donnees necessaires |
 |---|---|
-| F1 Comptes | utilisateurs, rôles, statuts, OTP, pièces des intervenants |
+| F1 Comptes | utilisateurs, rôles, statuts, OTP, pieces des intervenants |
 | F2–F5 Demandes | 1 moteur unique + champs variables par type (course, service, maison, construction) |
-| F6 Offres | propositions prix/délai des intervenants, choix unique par le client |
-| F7–F8 Suivi & remise | mission, machine à états, étapes/preuves, code de remise unique |
-| F9–F10 Chat & détection | messages rattachés à la mission, journal de détection, alertes |
-| F11 Appels | jeton LiveKit (pas de table : session temps réel, voir §5.5) |
-| F12 Paiement | paiement à 6 états, webhook signé, journal d'écritures immuable |
+| F6 Offres | propositions prix/delai des intervenants, choix unique par le client |
+| F7–F8 Suivi & remise | mission, machine a etats, etapes/preuves, code de remise unique |
+| F9–F10 Chat & detection | messages rattaches a la mission, journal de detection, alertes |
+| F11 Appels | jeton LiveKit (pas de table : session temps reel, voir §5.5) |
+| F12 Paiement | paiement a 6 etats, webhook signe, journal d'ecritures immuable |
 | F13 Back-office | validation des comptes, file d'alertes, litiges |
-| F14 PWA | données déjà couvertes (cache côté client) |
+| F14 PWA | donnees deja couvertes (cache côte client) |
 | F16 Avis / jalons (S) | note post-clôture ; jalons construction (couvert par `mission_steps`) |
 
 ---
 
-## 2. MCD — Modèle Conceptuel de Données
+## 2. MCD — Modele Conceptuel de Donnees
 
-### 2.1 Entités et associations
+### 2.1 Entites et associations
 
-Notation : `#` identifiant, `*` attribut obligatoire, `?` optionnel. Cardinalités au format (min, max).
+Notation : `#` identifiant, `*` attribut obligatoire, `?` optionnel. Cardinalites au format (min, max).
 
-#### Entité UTILISATEUR
+#### Entite UTILISATEUR
 
 Identifiant : `#id`. Attributs :
-- `pseudonyme*` (40) — seul nom affiché, jamais le vrai nom
-- `email*` — unique, **jamais exposé aux autres utilisateurs**
-- `mot_de_passe*` — haché
+- `pseudonyme*` (40) — seul nom affiche, jamais le vrai nom
+- `email*` — unique, **jamais expose aux autres utilisateurs**
+- `mot_de_passe*` — hache
 - `role*` ∈ {client, intervenant, responsable, admin}
 - `statut*` ∈ {en_attente, valide, rejete, suspendu}
 - `consentement_le` — preuve du consentement (loi togolaise 2019-0148)
-- `langue` — défaut `fr`
-- `pays_id`, `ville_id`, `quartier_id` — FK vers les tables de référence `pays`, `villes`, `quartiers` (listes contrôlées, ex. Togolais à Lomé — Adidogomé s'écrit une seule fois)
-- `photo_chemin` — avatar, disque privé
+- `langue` — defaut `fr`
+- `pays_id`, `ville_id`, `quartier_id` — FK vers les tables de reference `pays`, `villes`, `quartiers` (listes contrôlees, ex. Togolais a Lome — Adidogome s'ecrit une seule fois)
+- `photo_chemin` — avatar, disque prive
 - `supprime_le` — anonymisation sur demande
 
 Un même compte peut cumuler les cas client et intervenant : les associations portent des **rôles** explicites.
 
-#### Entité DEMANDE
+#### Entite DEMANDE
 
 Identifiant : `#id`. Attributs : `type*` ∈ {course, service, maison, construction}, `titre*`, `description*`, `lieu`, `budget_plafond` (FCFA, entier ; optionnel pour `maison`), `delai_souhaite`, `statut*` ∈ {brouillon, publiee, attribuee, en_cours, cloturee, annulee}, `details` (attributs variables par type, voir §2.4), dates techniques.
 
@@ -58,53 +58,53 @@ Identifiant : `#id`. Attributs : `type*` ∈ {course, service, maison, construct
 Une offre est une association porteuse d'attributs entre une demande et un intervenant.
 - `prix*` (entier FCFA), `delai*`, `message`, `statut*` ∈ {proposee, acceptee, refusee, retiree, expiree}
 
-Cardinalités : DEMANDE (1,1) — (0,N) OFFRE — (1,1) INTERVENANT
-- Rôle côté demande : « reçoit les offres de »
-- Rôle côté utilisateur : « propose, en tant qu'intervenant »
+Cardinalites : DEMANDE (1,1) — (0,N) OFFRE — (1,1) INTERVENANT
+- Rôle côte demande : « reçoit les offres de »
+- Rôle côte utilisateur : « propose, en tant qu'intervenant »
 
 #### Association porteuse MISSION (OFFRE ↔ DEMANDE, porteuse des participants)
 
-La mission matérialise l'acceptation d'une offre. Elle est rattachée à l'offre acceptée et à la demande ; client et intervenant s'en déduisent par jointure (DEMANDE.client, OFFRE.intervenant) — **pas de redondance** des FK.
+La mission materialise l'acceptation d'une offre. Elle est rattachee a l'offre acceptee et a la demande ; client et intervenant s'en deduisent par jointure (DEMANDE.client, OFFRE.intervenant) — **pas de redondance** des FK.
 - `statut*` ∈ {attribuee, en_cours, preuve_deposee, en_route, livree, confirmee, litige, annulee}
-- `code_remise_hash` — OTP de remise haché, à usage unique
-- `adresse_visible_le` — pour `maison` : trace du déblocage de l'adresse après acceptation
+- `code_remise_hash` — OTP de remise hache, a usage unique
+- `adresse_visible_le` — pour `maison` : trace du deblocage de l'adresse apres acceptation
 - `cloturee_le`
 
-Cardinalités : OFFRE (1,1) — (0,1) MISSION ; DEMANDE (1,1) — (0,1) MISSION
-- Une offre donne au plus une mission ; une demande donne au plus une mission ; une mission exige une offre **acceptée** et une demande **attribuée**.
+Cardinalites : OFFRE (1,1) — (0,1) MISSION ; DEMANDE (1,1) — (0,1) MISSION
+- Une offre donne au plus une mission ; une demande donne au plus une mission ; une mission exige une offre **acceptee** et une demande **attribuee**.
 
-#### Entité DOCUMENT (pièces de l'intervenant)
+#### Entite DOCUMENT (pieces de l'intervenant)
 
-`#id`, `type*` ∈ {cni, justificatif, autre}, `chemin*` (disque privé), `statut*` ∈ {en_attente, acceptee, refusee}, `motif_refus`.
+`#id`, `type*` ∈ {cni, justificatif, autre}, `chemin*` (disque prive), `statut*` ∈ {en_attente, acceptee, refusee}, `motif_refus`.
 Association : UTILISATEUR (1,1) — (0,N) DOCUMENT.
 
-#### Entité OTP
+#### Entite OTP
 
 `#id`, `objet*` ∈ {inscription, remise, paiement}, `code_hash*` (jamais en clair), `expire_le*`, `consomme_le`, `tentatives`.
-Association : UTILISATEUR (0,1) — (0,N) OTP (un OTP peut exister avant la création du compte → `user_id` nullable, cible par email).
+Association : UTILISATEUR (0,1) — (0,N) OTP (un OTP peut exister avant la creation du compte → `user_id` nullable, cible par email).
 
 #### Association porteuse ETAPE (MISSION ↔ UTILISATEUR auteur)
 
 - `type*` ∈ {depart, etape, preuve, compte_rendu, litige}
-- `commentaire`, `chemin_photo` (disque privé, EXIF supprimées), `position*`
+- `commentaire`, `chemin_photo` (disque prive, EXIF supprimees), `position*`
 - Horodatage serveur uniquement (`trace_le`), pas de modification possible.
 
-Cardinalités : MISSION (1,1) — (1,N) ETAPE ; UTILISATEUR (0,N) — (1,N) ETAPE (auteur).
+Cardinalites : MISSION (1,1) — (1,N) ETAPE ; UTILISATEUR (0,N) — (1,N) ETAPE (auteur).
 
 #### Association porteuse MESSAGE (MISSION ↔ UTILISATEUR auteur)
 
 - `contenu*` — texte brut reçu
-- `contenu_affiche*` — version éventuellement masquée par le détecteur
-- `flag_contact*` — true si le détecteur a masqué
+- `contenu_affiche*` — version eventuellement masquee par le detecteur
+- `flag_contact*` — true si le detecteur a masque
 
-Cardinalités : MISSION (1,1) — (0,N) MESSAGE ; UTILISATEUR (0,N) — (1,N) MESSAGE.
+Cardinalites : MISSION (1,1) — (0,N) MESSAGE ; UTILISATEUR (0,N) — (1,N) MESSAGE.
 
-#### Entité ALERTE
+#### Entite ALERTE
 
-`#id`, `type*` ∈ {contact_coordonnees, contact_responsable, contournement, recidive, litige}, `extrait*` (masqué), `score*` (0–1), `statut*` ∈ {nouvelle, en_cours, traitee}, `decision`, `traitee_le`.
+`#id`, `type*` ∈ {contact_coordonnees, contact_responsable, contournement, recidive, litige}, `extrait*` (masque), `score*` (0–1), `statut*` ∈ {nouvelle, en_cours, traitee}, `decision`, `traitee_le`.
 
-Associations (toutes optionnelles côté cible) :
-- VISE_UTILISATEUR : ALERTE (1,1) — (0,N) UTILISATEUR (« auteur du contenu signalé »)
+Associations (toutes optionnelles côte cible) :
+- VISE_UTILISATEUR : ALERTE (1,1) — (0,N) UTILISATEUR (« auteur du contenu signale »)
 - CONCERNE_MISSION : ALERTE (0,1) — (0,N) MISSION
 - CONCERNE_MESSAGE : ALERTE (0,1) — (0,N) MESSAGE
 - TRAITEE_PAR : ALERTE (0,1) — (0,N) UTILISATEUR (rôle responsable)
@@ -112,23 +112,23 @@ Associations (toutes optionnelles côté cible) :
 #### Association porteuse AVIS (MISSION ↔ UTILISATEUR client)
 
 `note*` (1–5), `commentaire`.
-Cardinalités : MISSION (1,1) — (0,1) AVIS ; UTILISATEUR (1,1) — (0,N) AVIS.
+Cardinalites : MISSION (1,1) — (0,1) AVIS ; UTILISATEUR (1,1) — (0,N) AVIS.
 
 #### Association porteuse PAIEMENT (MISSION)
 
-La mission donne lieu à au plus un paiement ; le paiement n'existe qu'après acceptation.
-- `montant*` (entier FCFA — copié du prix de l'offre acceptée, fige le montant au moment du paiement)
+La mission donne lieu a au plus un paiement ; le paiement n'existe qu'apres acceptation.
+- `montant*` (entier FCFA — copie du prix de l'offre acceptee, fige le montant au moment du paiement)
 - `statut*` ∈ {initie, attente_fonds, sequestre, versement_envoye, attente_confirmation, cloture, litige}
-- `cle_idempotence*` — unique, anti double-clic / webhook rejoué
-- `preuve_remise` — référence de la remise (code OTP vérifié)
+- `cle_idempotence*` — unique, anti double-clic / webhook rejoue
+- `preuve_remise` — reference de la remise (code OTP verifie)
 
-Cardinalités : MISSION (1,1) — (0,1) PAIEMENT.
+Cardinalites : MISSION (1,1) — (0,1) PAIEMENT.
 
-#### Entité ECRITURE (journal de paiement, append-only)
+#### Entite ECRITURE (journal de paiement, append-only)
 
 `#id`, `sens*` ∈ {debit, credit, blocage, deblocage}, `montant*`, `reference*` (ex. `PSP-2026-…`, `HOOK-…`), `motif*`, `trace_le*`.
 Association : PAIEMENT (1,1) — (1,N) ECRITURE.
-Règle : aucune modification ni suppression — garantie par trigger SQL et absence de route d'écriture.
+Regle : aucune modification ni suppression — garantie par trigger SQL et absence de route d'ecriture.
 
 ### 2.2 Diagrammes MCD
 
@@ -140,60 +140,60 @@ Diagramme draw.io : `drawio/MCD.drawio` — 3 pages :
 
 Pour exporter en PNG/PDF : ouvrir le fichier sur app.diagrams.net → Exporter.
 
-### 2.3 Règles de gestion (RG)
+### 2.3 Regles de gestion (RG)
 
-| # | Règle |
+| # | Regle |
 |---|---|
-| RG1 | Un utilisateur `intervenant` ne devient `valide` qu'après contrôle d'un `responsable` sur ses `DOCUMENT`. |
-| RG2 | Une `DEMANDE` passe `publiee` → `attribuee` quand une `OFFRE` est acceptée ; les autres offres passent `refusee`, dans la même transaction. |
+| RG1 | Un utilisateur `intervenant` ne devient `valide` qu'apres contrôle d'un `responsable` sur ses `DOCUMENT`. |
+| RG2 | Une `DEMANDE` passe `publiee` → `attribuee` quand une `OFFRE` est acceptee ; les autres offres passent `refusee`, dans la même transaction. |
 | RG3 | Une `MISSION` n'existe que si une `OFFRE` est `acceptee` ; `request_id` et `offer_id` sont uniques. |
-| RG4 | Les transitions de `MISSION.statut` et `PAIEMENT.statut` sont une machine à états contrôlée côté serveur ; toute transition non prévue est refusée. |
-| RG5 | Le `code_remise` (OTP) est à usage unique, expire, et n'est vérifiable que par le client de la mission. |
-| RG6 | Pour `type=maison`, l'adresse n'est exposée qu'après acceptation (`adresse_visible_le` renseigné). |
-| RG7 | Tout texte (message, description, commentaire d'étape, avis, message d'offre) passe le détecteur de contacts **avant** diffusion ; si détection → `contenu_affiche` masqué + `ALERTE` créée. |
-| RG8 | 3 détections en 7 jours (paramétrable) → alerte `recidive`, restriction du compte décidée par un humain. |
+| RG4 | Les transitions de `MISSION.statut` et `PAIEMENT.statut` sont une machine a etats contrôlee côte serveur ; toute transition non prevue est refusee. |
+| RG5 | Le `code_remise` (OTP) est a usage unique, expire, et n'est verifiable que par le client de la mission. |
+| RG6 | Pour `type=maison`, l'adresse n'est exposee qu'apres acceptation (`adresse_visible_le` renseigne). |
+| RG7 | Tout texte (message, description, commentaire d'etape, avis, message d'offre) passe le detecteur de contacts **avant** diffusion ; si detection → `contenu_affiche` masque + `ALERTE` creee. |
+| RG8 | 3 detections en 7 jours (parametrable) → alerte `recidive`, restriction du compte decidee par un humain. |
 | RG9 | `PAIEMENT` suit : initie → attente_fonds → sequestre → versement_envoye → attente_confirmation → cloture ; litige possible depuis `sequestre` (contestation) ou `attente_confirmation` (non reçu / 72 h). |
-| RG10 | `cle_idempotence` unique : un double clic ou webhook rejoué ne produit qu'une seule écriture dans `ECRITURE`. |
+| RG10 | `cle_idempotence` unique : un double clic ou webhook rejoue ne produit qu'une seule ecriture dans `ECRITURE`. |
 | RG11 | Les montants sont des entiers FCFA ; `ECRITURE` est append-only. |
-| RG12 | Un `AVIS` n'est possible qu'après `PAIEMENT.statut = cloture`. |
-| RG13 | Les `OTP` sont hachés, à expiration, tentatives bornées (5). |
+| RG12 | Un `AVIS` n'est possible qu'apres `PAIEMENT.statut = cloture`. |
+| RG13 | Les `OTP` sont haches, a expiration, tentatives bornees (5). |
 
 ### 2.4 Attributs variables par type de demande (`details`)
 
-| Type | Clés JSON attendues |
+| Type | Cles JSON attendues |
 |---|---|
 | course | `articles[] {nom, quantite}`, `recu_achat` bool |
 | service | `categorie` ∈ {menage, bricolage, informatique, autre}, `rendez_vous_le`, `adresse_intervention` |
-| maison | `periode_debut`, `periode_fin`, `frequence_visite`, `adresse` (masquée tant que non attribuée) |
+| maison | `periode_debut`, `periode_fin`, `frequence_visite`, `adresse` (masquee tant que non attribuee) |
 | construction | `chantier`, `devis_requis` bool, `budget_prevu` |
 
-Décision : attribut en `jsonb` plutôt que 4 associations filles — justifiée en ADR (un seul formulaire/endpoint, validation par Form Request par type). L'alternative 1CN « pure » (DEMANDE_COURSE, DEMANDE_SERVICE…) est documentée en contre-proposition.
+Decision : attribut en `jsonb` plutôt que 4 associations filles — justifiee en ADR (un seul formulaire/endpoint, validation par Form Request par type). L'alternative 1CN « pure » (DEMANDE_COURSE, DEMANDE_SERVICE…) est documentee en contre-proposition.
 
 ---
 
-## 3. MLD — Modèle Logique de Données
+## 3. MLD — Modele Logique de Donnees
 
 ### 3.1 Tables relationnelles
 
 | Table | PK | FK | Rôle |
 |---|---|---|---|
 | users | id | pays_id→pays, ville_id→villes, quartier_id→quartiers | comptes, rôles, statuts |
-| pays | id | — | référentiel pays (iso_code, nom) |
-| villes | id | pays_id→pays | référentiel villes |
-| quartiers | id | ville_id→villes | référentiel quartiers — clé du matching par zone |
-| user_documents | id | user_id→users | pièces intervenants |
-| otps | id | user_id→users (null) | codes simulés hachés |
+| pays | id | — | referentiel pays (iso_code, nom) |
+| villes | id | pays_id→pays | referentiel villes |
+| quartiers | id | ville_id→villes | referentiel quartiers — cle du matching par zone |
+| user_documents | id | user_id→users | pieces intervenants |
+| otps | id | user_id→users (null) | codes simules haches |
 | requests | id | client_id→users, quartier_id→quartiers? | moteur unique des 4 types |
 | offers | id | request_id→requests, intervenant_id→users | association porteuse |
-| missions | id | offer_id→offers, request_id→requests (UNIQUE) | exécution |
-| mission_steps | id | mission_id→missions, auteur_id→users | étapes/preuves |
+| missions | id | offer_id→offers, request_id→requests (UNIQUE) | execution |
+| mission_steps | id | mission_id→missions, auteur_id→users | etapes/preuves |
 | messages | id | mission_id→missions, auteur_id→users | chat |
-| alerts | id | user_id→users, mission_id→missions?, message_id→messages?, traitee_par→users? | modération |
-| payments | id | mission_id→missions (UNIQUE) | paiement simulé |
+| alerts | id | user_id→users, mission_id→missions?, message_id→messages?, traitee_par→users? | moderation |
+| payments | id | mission_id→missions (UNIQUE) | paiement simule |
 | payment_entries | id | payment_id→payments | journal immuable |
 | reviews | id | mission_id→missions (UNIQUE), auteur_id→users | avis post-clôture |
 
-### 3.2 Définition détaillée
+### 3.2 Definition detaillee
 
 #### `users`
 | Colonne | Type PG | Contraintes |
@@ -209,20 +209,20 @@ Décision : attribut en `jsonb` plutôt que 4 associations filles — justifiée
 | pays_id | bigint NULL FK→pays.id |
 | ville_id | bigint NULL FK→villes.id |
 | quartier_id | bigint NULL FK→quartiers.id |
-| photo_chemin | varchar(255) | NULL (disque privé) |
+| photo_chemin | varchar(255) | NULL (disque prive) |
 | deleted_at | timestamptz | NULL |
 | created_at, updated_at | timestamptz | NOT NULL |
 
-> `ville_id` et `quartier_id` déduisent `pays_id` par jointure — le garder en FK directe reste pratique pour les filtres sans jointure (dénormalisation assumée, documentée ici).
+> `ville_id` et `quartier_id` deduisent `pays_id` par jointure — le garder en FK directe reste pratique pour les filtres sans jointure (denormalisation assumee, documentee ici).
 
-#### `pays` / `villes` / `quartiers` — référentiels géographiques
-| Table | Colonnes clés |
+#### `pays` / `villes` / `quartiers` — referentiels geographiques
+| Table | Colonnes cles |
 |---|---|
 | pays | id PK, iso_code varchar(2) UNIQUE (ex. 'TG'), nom varchar(80) UNIQUE |
 | villes | id PK, pays_id FK→pays.id INDEX, nom varchar(100), UNIQUE(pays_id, nom) |
 | quartiers | id PK, ville_id FK→villes.id INDEX, nom varchar(100), UNIQUE(ville_id, nom) |
 
-> Listes contrôlées alimentées par seeder (Lomé en priorité : Akpakpa, Adidogomé, Bè, etc.). Côté front : listes dépendantes pays → ville → quartier (`GET /locations?type=&parent_id=`). Côté matching : `requests.quartier_id` permet de proposer les missions aux intervenants du même quartier.
+> Listes contrôlees alimentees par seeder (Lome en priorite : Akpakpa, Adidogome, Be, etc.). Côte front : listes dependantes pays → ville → quartier (`GET /locations?type=&parent_id=`). Côte matching : `requests.quartier_id` permet de proposer les missions aux intervenants du même quartier.
 
 #### `user_documents`
 | id | bigint IDENTITY PK |
@@ -238,7 +238,7 @@ Décision : attribut en `jsonb` plutôt que 4 associations filles — justifiée
 | id | bigint IDENTITY PK |
 |---|---|
 | user_id | bigint NULL FK→users.id ON DELETE SET NULL, INDEX |
-| email_cible | varchar(255) NULL (si pré-inscription) |
+| email_cible | varchar(255) NULL (si pre-inscription) |
 | objet | varchar(20) CHECK IN ('inscription','remise','paiement') |
 | code_hash | varchar(255) NOT NULL |
 | expire_le | timestamptz NOT NULL |
@@ -253,7 +253,7 @@ Décision : attribut en `jsonb` plutôt que 4 associations filles — justifiée
 | type | varchar(20) CHECK IN ('course','service','maison','construction') |
 | titre | varchar(140) NOT NULL |
 | description | text NOT NULL |
-| lieu | varchar(255) NOT NULL (libellé affiché) |
+| lieu | varchar(255) NOT NULL (libelle affiche) |
 | quartier_id | bigint NULL FK→quartiers.id, INDEX (matching par zone) |
 | budget_plafond | integer NULL CHECK (budget_plafond > 0) |
 | delai_souhaite | varchar(100) NULL |
@@ -346,7 +346,7 @@ Index : `(mission_id, trace_le)` ; pas d'UPDATE/DELETE (journal).
 | motif | varchar(255) NOT NULL |
 | trace_le | timestamptz NOT NULL |
 
-Contraintes : pas de `updated_at` ; trigger `BEFORE UPDATE OR DELETE → RAISE EXCEPTION` ; rôle applicatif sans droit d'écriture UPDATE/DELETE.
+Contraintes : pas de `updated_at` ; trigger `BEFORE UPDATE OR DELETE → RAISE EXCEPTION` ; rôle applicatif sans droit d'ecriture UPDATE/DELETE.
 
 #### `reviews`
 | id | bigint IDENTITY PK |
@@ -357,24 +357,24 @@ Contraintes : pas de `updated_at` ; trigger `BEFORE UPDATE OR DELETE → RAISE E
 | commentaire | text NULL |
 | trace_le | timestamptz NOT NULL |
 
-### 3.3 Vérification de normalisation (1FN–3FN)
+### 3.3 Verification de normalisation (1FN–3FN)
 
-- **1FN** : toutes les tables sont en 1FN ; `details` est le seul attribut non atomique, isolé dans une colonne `jsonb` dédiée et validé par schéma applicatif — exception assumée et documentée (ADR-03).
+- **1FN** : toutes les tables sont en 1FN ; `details` est le seul attribut non atomique, isole dans une colonne `jsonb` dediee et valide par schema applicatif — exception assumee et documentee (ADR-03).
 - **2FN** : toutes les tables ont une PK sur une seule colonne (`id`) → 2FN automatiquement satisfaite.
-- **3FN** : aucun attribut non clé ne dépend d'un autre attribut non clé. Points vérifiés :
-  - `payments.montant` dépend de `payments.mission_id` (clé étrangère), pas d'un attribut non clé → conforme. La redondance volontaire avec `offers.prix` est **figée au moment du paiement** (traçabilité comptable) — justifiée, pas une anomalie.
-  - `mission_steps`/`messages` portent `auteur_id` et non le pseudonyme → pas de transitivité.
-  - `alerts.extrait` est une copie masquée du contenu : dépend de `message_id`, mais sert d'archive même si le message est purgé → décision de conservation documentée.
-- **Intégrité référentielle** : FK sur toutes les relations ; `ON DELETE` restrictif par défaut, `CASCADE` uniquement sur les données de mission (steps, messages) et documents ; `SET NULL` pour les cibles optionnelles d'`alerts`.
+- **3FN** : aucun attribut non cle ne depend d'un autre attribut non cle. Points verifies :
+  - `payments.montant` depend de `payments.mission_id` (cle etrangere), pas d'un attribut non cle → conforme. La redondance volontaire avec `offers.prix` est **figee au moment du paiement** (traçabilite comptable) — justifiee, pas une anomalie.
+  - `mission_steps`/`messages` portent `auteur_id` et non le pseudonyme → pas de transitivite.
+  - `alerts.extrait` est une copie masquee du contenu : depend de `message_id`, mais sert d'archive même si le message est purge → decision de conservation documentee.
+- **Integrite referentielle** : FK sur toutes les relations ; `ON DELETE` restrictif par defaut, `CASCADE` uniquement sur les donnees de mission (steps, messages) et documents ; `SET NULL` pour les cibles optionnelles d'`alerts`.
 
-### 3.4 Ambiguïtés métier signalées
+### 3.4 Ambiguïtes metier signalees
 
-1. **`details` jsonb vs 4 tables filles** : le CDC impose « un seul moteur de demandes avec quatre types ; seuls quelques champs changent ». Le jsonb est l'option la plus économe ; si le formateur exige des cardinalités par type, basculer sur `request_course`, `request_service`, `request_maison`, `request_construction` (1-1 avec `requests`) — la migration est triviale car `details` est déjà isolé.
-2. **Adresse de la maison** : stockée dans `requests.details.adresse` mais jamais renvoyée par l'API tant que `missions.adresse_visible_le` est NULL.
-3. **Numéro de téléphone** : aucune table ne le contient ; l'OTP simulé passe par `email_cible` ou un champ chiffré — à confirmer avec le formateur si un `phone` chiffré est exigé.
-4. **Jalons de construction (F16, priorité S)** : couverts par `mission_steps.type='etape'` + `details.budget_prevu` ; pas de table dédiée en M-priority.
-5. **Notifications push (F15, S)** : non modélisées — tokens devices à ajouter si le module est traité (`device_tokens`).
-6. **Ordre des statuts mission** : la séquence `preuve_deposee → en_route → livree` est contre-intuitive (une preuve déposée avant le départ ?). Proposition : `attribuee → en_cours → en_route → livree → preuve_deposee → confirmee`. **À confirmer avec Jeovani** avant de figer la machine à états.
+1. **`details` jsonb vs 4 tables filles** : le CDC impose « un seul moteur de demandes avec quatre types ; seuls quelques champs changent ». Le jsonb est l'option la plus econome ; si le formateur exige des cardinalites par type, basculer sur `request_course`, `request_service`, `request_maison`, `request_construction` (1-1 avec `requests`) — la migration est triviale car `details` est deja isole.
+2. **Adresse de la maison** : stockee dans `requests.details.adresse` mais jamais renvoyee par l'API tant que `missions.adresse_visible_le` est NULL.
+3. **Numero de telephone** : aucune table ne le contient ; l'OTP simule passe par `email_cible` ou un champ chiffre — a confirmer avec le formateur si un `phone` chiffre est exige.
+4. **Jalons de construction (F16, priorite S)** : couverts par `mission_steps.type='etape'` + `details.budget_prevu` ; pas de table dediee en M-priority.
+5. **Notifications push (F15, S)** : non modelisees — tokens devices a ajouter si le module est traite (`device_tokens`).
+6. **Ordre des statuts mission** : la sequence `preuve_deposee → en_route → livree` est contre-intuitive (une preuve deposee avant le depart ?). Proposition : `attribuee → en_cours → en_route → livree → preuve_deposee → confirmee`. **a confirmer avec Jeovani** avant de figer la machine a etats.
 
 ### 3.5 Diagrammes MLD
 
@@ -382,13 +382,13 @@ Diagramme draw.io : `drawio/MLD.drawio` — 3 pages :
 
 - **Page 1 « MLD 1 - Noyau »** : users, requests, offers, missions, payments, otps, user_documents
 - **Page 2 « MLD 2 - Communication »** : mission_steps, messages, alerts, reviews
-- **Page 3 « MLD 3 - Paiement append-only »** : payments / payment_entries + machine à états
+- **Page 3 « MLD 3 - Paiement append-only »** : payments / payment_entries + machine a etats
 
 ## 4. Diagrammes de comportement (CDC §08)
 
 Diagramme draw.io : `drawio/Comportements.drawio` — 4 pages :
 
-- **« Etats - Mission »** : attribuee → en_cours → preuve_deposee → en_route → livree → confirmee ; litige et annulee en branches (ordre `preuve_deposee → en_route` à confirmer avec Jeovani)
-- **« Etats - Paiement »** : initie → attente_fonds → sequestre → versement_envoye → attente_confirmation → cloture ; litige depuis sequestre (contestation) ou attente_confirmation (non reçu / 72 h) ; chaque transition = une écriture `payment_entries`
-- **« Sequence - Paiement »** : client → API → PSP simulé (webhook HMAC) → PostgreSQL ; double confirmation par `code_remise` OTP
-- **« Sequence - Appel audio »** : `POST /missions/{id}/call-token` → jeton LiveKit court → room WebRTC via SFU/TURN ; l'API ne transporte jamais le média
+- **« Etats - Mission »** : attribuee → en_cours → preuve_deposee → en_route → livree → confirmee ; litige et annulee en branches (ordre `preuve_deposee → en_route` a confirmer avec Jeovani)
+- **« Etats - Paiement »** : initie → attente_fonds → sequestre → versement_envoye → attente_confirmation → cloture ; litige depuis sequestre (contestation) ou attente_confirmation (non reçu / 72 h) ; chaque transition = une ecriture `payment_entries`
+- **« Sequence - Paiement »** : client → API → PSP simule (webhook HMAC) → PostgreSQL ; double confirmation par `code_remise` OTP
+- **« Sequence - Appel audio »** : `POST /missions/{id}/call-token` → jeton LiveKit court → room WebRTC via SFU/TURN ; l'API ne transporte jamais le media

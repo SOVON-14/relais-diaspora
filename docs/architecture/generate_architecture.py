@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Relais Diaspora — Schéma d'architecture système (déploiement Docker)."""
+"""Relais Diaspora — Schema d'architecture systeme (deploiement Docker)."""
 import os
 import matplotlib
 matplotlib.use("Agg")
@@ -55,32 +55,32 @@ def link(p1, p2, label, color="#4b5563", dy=0.0):
 
 # ---------- Acteurs ----------
 actor(0.2, 7.6, 2.0, 1.7, "CLIENT", "PWA React\n(demande, chat,\npaiement)")
-actor(0.2, 4.4, 2.0, 1.7, "INTERVENANT", "PWA React\n(offres, étapes,\nremise)")
+actor(0.2, 4.4, 2.0, 1.7, "INTERVENANT", "PWA React\n(offres, etapes,\nremise)")
 actor(0.2, 1.2, 2.0, 1.7, "RESPONSABLE /\nADMIN", "back-office\n(validation,\nalertes, litiges)")
 
 # ---------- EDGE ----------
-zone(2.9, 1.0, 4.6, 8.3, "RÉSEAU « EDGE » — seuls WAF et LiveKit publient des ports", C_ZONE, C_ZONE_E)
+zone(2.9, 1.0, 4.6, 8.3, "ReSEAU « EDGE » — seuls WAF et LiveKit publient des ports", C_ZONE, C_ZONE_E)
 svc(3.2, 7.6, 4.0, 1.6, "WAF — ModSecurity + OWASP CRS", "HTTPS · filtrage requêtes · DetectionOnly J2 → On J7", C_APP, C_APP_E)
 svc(3.2, 5.2, 4.0, 1.6, "Nginx", "PWA statique · reverse proxy /api · /websocket", "#FFFFFF", C_EDGE)
-svc(3.2, 2.4, 4.0, 1.6, "LiveKit (SFU)", "appels audio WebRTC · jetons courts · TURN\nhors WAF (média temps réel)", C_EXT, C_EXT_E)
-ax.text(5.2, 1.35, "ports publiés : 443 (HTTPS), ports LiveKit", fontsize=7,
+svc(3.2, 2.4, 4.0, 1.6, "LiveKit (SFU)", "appels audio WebRTC · jetons courts · TURN\nhors WAF (media temps reel)", C_EXT, C_EXT_E)
+ax.text(5.2, 1.35, "ports publies : 443 (HTTPS), ports LiveKit", fontsize=7,
         color=C_MUT, ha="center", style="italic")
 
 # ---------- APP ----------
-zone(8.0, 1.0, 4.4, 8.3, "RÉSEAU « APP » — privé, pas de port public", C_APP, C_APP_E)
-svc(8.3, 7.2, 3.8, 1.5, "API Laravel 13 (/api/v1)", "Sanctum · Form Requests · Policies\nmodules : Identité, Demandes,\nMessagerie, Modération, Paiement", C_APP, C_APP_E)
-svc(8.3, 5.2, 3.8, 1.3, "Laravel Reverb + Echo", "WebSocket : notifications\n« nouveau message / étape »", "#FFFFFF", C_EDGE)
+zone(8.0, 1.0, 4.4, 8.3, "ReSEAU « APP » — prive, pas de port public", C_APP, C_APP_E)
+svc(8.3, 7.2, 3.8, 1.5, "API Laravel 13 (/api/v1)", "Sanctum · Form Requests · Policies\nmodules : Identite, Demandes,\nMessagerie, Moderation, Paiement", C_APP, C_APP_E)
+svc(8.3, 5.2, 3.8, 1.3, "Laravel Reverb + Echo", "WebSocket : notifications\n« nouveau message / etape »", "#FFFFFF", C_EDGE)
 svc(8.3, 3.6, 3.8, 1.3, "Worker (queues Redis)", "webhooks PSP · relances ·\nnotifications", "#FFFFFF", C_EDGE)
-svc(8.3, 2.0, 3.8, 1.3, "Simulateur PSP", "webhook HMAC signé ·\nsuccès / échec / retard / rejeu", C_EXT, C_EXT_E)
+svc(8.3, 2.0, 3.8, 1.3, "Simulateur PSP", "webhook HMAC signe ·\nsucces / echec / retard / rejeu", C_EXT, C_EXT_E)
 
 # ---------- DATA ----------
-zone(12.9, 1.0, 1.9, 8.3, "RÉSEAU « DATA »", C_DATA, C_DATA_E)
+zone(12.9, 1.0, 1.9, 8.3, "ReSEAU « DATA »", C_DATA, C_DATA_E)
 ax.text(13.85, 8.75, "internal: true", fontsize=7.5, ha="center",
         fontweight="bold", color="#16a34a")
-svc(13.1, 6.6, 1.5, 1.4, "PostgreSQL 18", "données métier\njournal paiements", C_DATA, C_DATA_E, fs=7.6)
+svc(13.1, 6.6, 1.5, 1.4, "PostgreSQL 18", "donnees metier\njournal paiements", C_DATA, C_DATA_E, fs=7.6)
 svc(13.1, 4.4, 1.5, 1.4, "Redis", "cache · sessions ·\nfiles", C_DATA, C_DATA_E, fs=7.6)
-svc(13.1, 2.2, 1.5, 1.4, "Volume privé", "photos · reçus\n(disque Laravel)", C_DATA, C_DATA_E, fs=7.6)
-ax.text(13.85, 1.35, "aucun port publié", fontsize=6.8, ha="center",
+svc(13.1, 2.2, 1.5, 1.4, "Volume prive", "photos · reçus\n(disque Laravel)", C_DATA, C_DATA_E, fs=7.6)
+ax.text(13.85, 1.35, "aucun port publie", fontsize=6.8, ha="center",
         color=C_MUT, style="italic")
 
 # ---------- Liens ----------
@@ -99,9 +99,9 @@ ax.text(12.6, 7.7, "SQL", fontsize=6.8, color="#16a34a", ha="center")
 # simulateur -> api webhook
 ax.annotate("", xy=(8.3, 2.7), xytext=(8.3, 2.0),
             arrowprops=dict(arrowstyle="->", color="#ea580c", lw=1.2, connectionstyle="arc3,rad=-0.3"))
-ax.text(7.7, 2.35, "webhook signé HMAC", fontsize=6.8, color="#ea580c", ha="right")
+ax.text(7.7, 2.35, "webhook signe HMAC", fontsize=6.8, color="#ea580c", ha="right")
 
-# légende bas
+# legende bas
 ax.text(0.2, 0.55, "Flux : le chat transite par l'API REST (le WAF n'inspecte pas le WebSocket) ; Reverb ne notifie que « nouveau message ».\n"
                    "LiveKit est hors WAF : jeton court par appel, TURN masquant les IP, aucun enregistrement.",
         fontsize=7.4, color=C_MUT, style="italic")
