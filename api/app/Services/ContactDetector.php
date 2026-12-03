@@ -5,16 +5,72 @@ namespace App\Services;
 class ContactDetector
 {
     /**
-     * Detecte les coordonnees directes (tel, email, whatsapp, reseaux)
-     * dans un texte libre. Retourne la version masquee + un score.
+     * Detecte les coordonnees directes dans un texte libre (regles, ADR-04).
+     * Cible : rappel >= 90 %, precision >= 85 % sur le corpus de 60 messages.
      *
-     * shortcut: stub sans regles — le detecteur complet (corpus 60 msgs,
-     * rappel >= 90 %, precision >= 85 %) arrive au module messagerie J5.
+     * Regles :
+     *  - email                                      -> score 0,95
+     *  - tel type +228 / international (+XX…)       -> score 0,90
+     *  - 8 chiffres colles/s epares SEULEMENT si un
+     *    mot-cle de contact est present             -> score 0,90 (0,60 sinon)
+     *  - whatsapp / wa.me / reseaux (@handle, fb…)  -> score 0,90
+     *
+     * Seuil de flag : score >= 0,70.
      *
      * @return array{flagged: bool, score: float, masked: string}
      */
     public function analyze(string $texte): array
     {
-        return ['flagged' => false, 'score' => 0.0, 'masked' => $texte];
+        $score = 0.0;
+        $masked = $texte;
+
+        // Emails
+        if (preg_match('/[\w.+-]+@[\w-]+\.[\w.]+/', $masked)) {
+            $score = max($score, 0.95);
+            $masked = preg_replace('/[\w.+-]+@[\w-]+\.[\w.]+/', '***', $masked);
+        }
+
+        // Telephones internationaux (+33…, +228…)
+        if (preg_match('/\+\d{10,15}/', $masked)) {
+            $score = max($score, 0.90);
+            $masked = preg_replace('/\+\d{10,15}/', '***', $masked);
+        }
+
+        // Format togolais +228 sans +
+        if (preg_match('/\b228[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/', $masked)) {
+            $score = max($score, 0.90);
+            $masked = preg_replace('/\b228[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/', '***', $masked);
+        }
+
+        // WhatsApp / liens de contact directs
+        if (preg_match('/\b(whatsapp|whats\s?app|wa\.me|watsapp)\b/i', $masked)
+            || preg_match('/\bwa\s*[:=]?\s*\+?\d/i', $masked)) {
+            $score = max($score, 0.90);
+            $masked = preg_replace('/\b(whatsapp|whats\s?app|wa\.me)\b/i', '***', $masked);
+        }
+
+        // Reserves sociaux / pseudo
+        if (preg_match('/\b(facebook|fb|instagram|insta|telegram|snapchat|tiktok)\b[\s:=-]*@?[\w.]+/i', $masked)
+            || preg_match('/@[\w.]{3,}/', $masked)) {
+            $score = max($score, 0.90);
+            $masked = preg_replace('/\b(facebook|fb|instagram|insta|telegram|snapchat|tiktok)\b[\s:=-]*@?[\w.]+/i', '***', $masked);
+            $masked = preg_replace('/@[\w.]{3,}/', '***', $masked);
+        }
+
+        // Numero local a 8 chiffres : seulement credible avec mot-cle de contact,
+        // pour ne pas flagger les prix/budgets ("5000 FCFA", "2 sacs de riz").
+        $motCle = preg_match('/\b(appelle|appeler|numero|numéro|tel|tél|phone|contact|joindre|ecris|écris|message sur|mp)\b/i', $texte);
+        if (preg_match('/\b\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/', $masked)) {
+            $score = max($score, $motCle ? 0.90 : 0.60);
+            if ($motCle) {
+                $masked = preg_replace('/\b\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/', '***', $masked);
+            }
+        }
+
+        return [
+            'flagged' => $score >= 0.70,
+            'score' => $score,
+            'masked' => $masked,
+        ];
     }
 }
