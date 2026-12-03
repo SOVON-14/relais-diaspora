@@ -3,7 +3,9 @@
 use App\Http\Controllers\MissionController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\RequestController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CallController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PaymentController;
@@ -49,5 +51,17 @@ Route::prefix('v1')->group(function () {
         Route::post('/payments/{payment}/confirm-reception', [PaymentController::class, 'confirmReception']);
         Route::post('/payments/{payment}/confirm-payout', [PaymentController::class, 'confirmPayout']);
         Route::post('/payments/{payment}/dispute', [PaymentController::class, 'dispute']);
+
+        Route::post('/missions/{mission}/call-token', [CallController::class, 'token']);
+
+        Route::prefix('admin')->middleware('role:responsable,admin')->group(function () {
+            Route::get('/accounts', [AdminController::class, 'accounts']);
+            Route::post('/accounts/{user}/validate', [AdminController::class, 'validateAccount']);
+            Route::get('/alerts', [AdminController::class, 'alerts']);
+            Route::post('/alerts/{alert}/resolve', [AdminController::class, 'resolveAlert']);
+            Route::get('/disputes', [AdminController::class, 'disputes']);
+            Route::post('/disputes/{payment}/decide', [AdminController::class, 'decideDispute']);
+            Route::get('/moderation/metrics', [AdminController::class, 'metrics']);
+        });
     });
 });
