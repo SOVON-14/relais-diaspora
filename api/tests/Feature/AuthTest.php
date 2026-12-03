@@ -1,0 +1,80 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+
+use function Pest\Laravel\getJson;
+use function Pest\Laravel\postJson;
+use function Pest\Laravel\seed;
+
+beforeEach(fn () => seed(\Database\Seeders\GeoSeeder::class));
+
+it('cree un compte client avec token', function () {
+    $response = postJson('/api/v1/auth/register', [
+        'pseudonyme' => 'nouveau_user',
+        'email' => 'nouveau@example.com',
+        'password' => 'motdepasse123',
+        'consentement' => true,
+        'role' => 'client',
+    ]);
+
+    $response->assertCreated()
+        ->assertJsonStructure(['user' => ['id', 'pseudonyme', 'email', 'role', 'statut'], 'token']);
+
+    expect(User::where('email', 'nouveau@example.com')->value('statut'))->toBe('valide');
+});
+
+it('cree un intervenant en attente avec OTP', function () {
+    postJson('/api/v1/auth/register', [
+        'pseudonyme' => 'interv_test',
+        'email' => 'interv@example.com',
+        'password' => 'motdepasse123',
+        'consentement' => true,
+        'role' => 'intervenant',
+    ])->assertCreated();
+
+    expect(User::where('email', 'interv@example.com')->value('statut'))->toBe('en_attente');
+    expect(\App\Models\Otp::where('objet', 'inscription')->count())->toBe(1);
+});
+
+it('refuse une inscription sans consentement', function () {
+    postJson('/api/v1/auth/register', [
+        'pseudonyme' => 'sans_consent',
+        'email' => 'sc@example.com',
+        'password' => 'motdepasse123',
+        'consentement' => false,
+    ])->assertUnprocessable();
+});
+
+it('connecte un utilisateur valide et renvoie un token', function () {
+    User::factory()->create([
+        'email' => 'login@example.com',
+        'password' => Hash::make('secret123'),
+    ]);
+
+    postJson('/api/v1/auth/login', [
+        'email' => 'login@example.com',
+        'password' => 'secret123',
+    ])->assertOk()->assertJsonStructure(['user', 'token']);
+});
+
+it('rejette des identifiants invalides', function () {
+    postJson('/api/v1/auth/login', [
+        'email' => 'inconnu@example.com',
+        'password' => 'mauvais',
+    ])->assertUnauthorized();
+});
+
+it('protège /auth/me et /auth/logout', function () {
+    getJson('/api/v1/auth/me')->assertUnauthorized();
+
+    $user = User::factory()->create();
+    $token = $user->createToken('test')->plainTextToken;
+
+    getJson('/api/v1/auth/me', ['Authorization' => "Bearer {$token}"])
+        ->assertOk()
+        ->assertJsonPath('id', $user->id);
+
+    postJson('/api/v1/auth/logout', [], ['Authorization' => "Bearer {$token}"])
+        ->assertNoContent();
+});
