@@ -5,6 +5,7 @@ use App\Http\Controllers\OfferController;
 use App\Http\Controllers\RequestController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LocationController;
+use App\Http\Controllers\MessageController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -35,5 +36,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/missions/{mission}', [MissionController::class, 'show']);
         Route::post('/missions/{mission}/steps', [MissionController::class, 'storeStep']);
         Route::post('/missions/{mission}/remise', [MissionController::class, 'remise']);
+
+        Route::get('/missions/{mission}/messages', [MessageController::class, 'index']);
+        Route::post('/missions/{mission}/messages', [MessageController::class, 'store'])->middleware('throttle:60,1');
     });
 });
