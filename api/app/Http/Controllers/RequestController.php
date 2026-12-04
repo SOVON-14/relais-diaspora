@@ -49,7 +49,7 @@ class RequestController extends Controller
 
         $model = RequestModel::create($data + [
             'client_id' => $request->user()->id,
-            'statut' => 'publiee',
+            'statut' => ($data['brouillon'] ?? false) ? 'brouillon' : 'publiee',
         ]);
 
         return response()->json($this->present($model->load('quartier'), $request->user()), 201);
@@ -71,7 +71,14 @@ class RequestController extends Controller
         abort_unless($demande->client_id === $request->user()->id, 403);
         abort_unless($demande->statut === 'brouillon', 409);
 
-        $demande->update($request->validated());
+        $data = $request->validated();
+        unset($data['brouillon'], $data['publier']);
+
+        if ($request->boolean('publier')) {
+            $demande->update($data + ['statut' => 'publiee']);
+        } else {
+            $demande->update($data);
+        }
 
         return response()->json($this->present($demande->fresh('quartier'), $request->user()));
     }

@@ -52,42 +52,50 @@ class OfferController extends Controller
         $demande = $offer->request;
         abort_unless($demande->client_id === $request->user()->id, 403);
 
-        if ($offer->statut !== 'proposee' || $demande->statut !== 'publiee') {
-            return response()->json(['message' => 'Offre ou demande deja traitee.'], 409);
+        try {
+            $result = DB::transaction(function () use ($offer, $demande) {
+                // Verrous pessimistes : deux accepts simultanes se serialisent.
+                $demande = RequestModel::whereKey($demande->id)->lockForUpdate()->firstOrFail();
+                $offre = Offer::whereKey($offer->id)->lockForUpdate()->firstOrFail();
+
+                if ($offre->statut !== 'proposee' || $demande->statut !== 'publiee') {
+                    throw new \DomainException('Offre ou demande deja traitee.');
+                }
+
+                $offre->update(['statut' => 'acceptee']);
+                $demande->offers()->where('id', '!=', $offre->id)->where('statut', 'proposee')
+                    ->update(['statut' => 'refusee']);
+                $demande->update(['statut' => 'attribuee']);
+
+                $mission = Mission::create([
+                    'request_id' => $demande->id,
+                    'offer_id' => $offre->id,
+                    'client_id' => $demande->client_id,
+                    'intervenant_id' => $offre->intervenant_id,
+                    'statut' => 'attribuee',
+                    'adresse_visible_le' => $demande->type === 'maison' ? now() : null,
+                ]);
+
+                $payment = Payment::create([
+                    'mission_id' => $mission->id,
+                    'montant' => $offre->prix,
+                    'statut' => 'initie',
+                    'idempotency_key' => (string) Str::uuid(),
+                ]);
+
+                PaymentEntry::create([
+                    'payment_id' => $payment->id,
+                    'sens' => 'blocage',
+                    'montant' => $offre->prix,
+                    'reference' => 'SYS-INIT',
+                    'motif' => 'Creation du sequestre a l\'acceptation de l\'offre',
+                ]);
+
+                return [$offre->fresh(), $mission];
+            });
+        } catch (\DomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 409);
         }
-
-        $result = DB::transaction(function () use ($offer, $demande) {
-            $offer->update(['statut' => 'acceptee']);
-            $demande->offers()->where('id', '!=', $offer->id)->where('statut', 'proposee')
-                ->update(['statut' => 'refusee']);
-            $demande->update(['statut' => 'attribuee']);
-
-            $mission = Mission::create([
-                'request_id' => $demande->id,
-                'offer_id' => $offer->id,
-                'client_id' => $demande->client_id,
-                'intervenant_id' => $offer->intervenant_id,
-                'statut' => 'attribuee',
-                'adresse_visible_le' => $demande->type === 'maison' ? now() : null,
-            ]);
-
-            $payment = Payment::create([
-                'mission_id' => $mission->id,
-                'montant' => $offer->prix,
-                'statut' => 'initie',
-                'idempotency_key' => (string) Str::uuid(),
-            ]);
-
-            PaymentEntry::create([
-                'payment_id' => $payment->id,
-                'sens' => 'blocage',
-                'montant' => $offer->prix,
-                'reference' => 'SYS-INIT',
-                'motif' => 'Creation du sequestre a l\'acceptation de l\'offre',
-            ]);
-
-            return [$offer->fresh(), $mission];
-        });
 
         return response()->json(['offer' => $result[0], 'mission' => $result[1]]);
     }

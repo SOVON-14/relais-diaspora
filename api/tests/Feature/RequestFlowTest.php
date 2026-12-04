@@ -8,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\GeoSeeder;
 
 use function Pest\Laravel\getJson;
+use function Pest\Laravel\patchJson;
 use function Pest\Laravel\postJson;
 use function Pest\Laravel\seed;
 
@@ -46,6 +47,25 @@ it('permet a un client de publier une demande', function () {
         ->assertCreated()
         ->assertJsonPath('statut', 'publiee')
         ->assertJsonPath('type', 'course');
+});
+
+it('un client peut enregistrer un brouillon puis le publier', function () {
+    $client = acteur('client');
+
+    $id = postJson('/api/v1/requests', demandePayload(['brouillon' => true]), bearer($client))
+        ->assertCreated()
+        ->assertJsonPath('statut', 'brouillon')
+        ->json('id');
+
+    // Brouillon invisible dans la liste publique des demandes
+    getJson('/api/v1/requests', bearer(acteur('intervenant')))
+        ->assertOk()
+        ->assertJsonCount(0, 'data');
+
+    // Publication via PATCH
+    patchJson("/api/v1/requests/{$id}", demandePayload(['publier' => true]), bearer($client))
+        ->assertOk()
+        ->assertJsonPath('statut', 'publiee');
 });
 
 it('refuse la publication a un intervenant', function () {

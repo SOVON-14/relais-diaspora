@@ -32,14 +32,24 @@ class PaymentController extends Controller
             return response()->json($payment->load('entries'), 200);
         }
 
-        $payment = Payment::create([
-            'mission_id' => $mission->id,
-            'montant' => $mission->offer->prix,
-            'statut' => 'initie',
-            'idempotency_key' => $data['cle_idempotence'],
-        ]);
+        try {
+            $payment = Payment::create([
+                'mission_id' => $mission->id,
+                'montant' => $mission->offer->prix,
+                'statut' => 'initie',
+                'idempotency_key' => $data['cle_idempotence'],
+            ]);
 
-        return response()->json($payment->load('entries'), 201);
+            return response()->json($payment->load('entries'), 201);
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Concurrence : l'unicite mission_id a rejete le doublon → renvoyer l'existant.
+            $driverCode = (int) ($e->errorInfo[1] ?? 0);
+            abort_unless(in_array($driverCode, [19, 23505], true), 500);
+
+            $payment = Payment::where('mission_id', $mission->id)->firstOrFail();
+
+            return response()->json($payment->load('entries'), 200);
+        }
     }
 
     public function show(Request $request, Payment $payment): JsonResponse

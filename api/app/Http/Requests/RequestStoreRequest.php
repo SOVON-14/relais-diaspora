@@ -25,6 +25,8 @@ class RequestStoreRequest extends FormRequest
             'budget_plafond' => ['nullable', 'integer', 'min:1'],
             'delai_souhaite' => ['nullable', 'string', 'max:100'],
             'details' => ['nullable', 'array'],
+            'brouillon' => ['sometimes', 'boolean'],
+            'publier' => ['sometimes', 'boolean'],
             'details.articles' => ['required_if:type,course', 'array'],
             'details.articles.*.nom' => ['required_with:details.articles', 'string'],
             'details.articles.*.quantite' => ['required_with:details.articles', 'integer', 'min:1'],
