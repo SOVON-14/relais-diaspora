@@ -128,7 +128,7 @@ services:
   waf:
     build: ./infra/waf
     environment:
-      BACKEND: nginx:80
+      BACKEND: http://nginx
       PARANOIA: "1"
       MODSEC_RULE_ENGINE: DetectionOnly
       BLOCKING_PARANOID: "1"
