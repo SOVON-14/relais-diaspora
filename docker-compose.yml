@@ -40,6 +40,9 @@ services:
       QUEUE_CONNECTION: redis
       SESSION_DRIVER: database
       BROADCAST_CONNECTION: reverb
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ""
       REVERB_HOST: reverb
       REVERB_PORT: "8080"
       REVERB_SCHEME: http
@@ -66,6 +69,9 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-postgres}
       CACHE_STORE: redis
       BROADCAST_CONNECTION: reverb
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ""
       REVERB_HOST: reverb
       REVERB_PORT: "8080"
       REVERB_SCHEME: http
@@ -92,6 +98,9 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-postgres}
       CACHE_STORE: redis
       QUEUE_CONNECTION: redis
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ""
     volumes:
       - ./api:/var/www/html
       - api_vendor:/var/www/html/vendor
