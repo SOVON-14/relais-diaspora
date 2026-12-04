@@ -126,6 +126,7 @@ services:
       - reverb
 
   waf:
+    profiles: ["waf"]   # J7 : docker compose --profile waf up -d
     build: ./infra/waf
     environment:
       BACKEND: http://nginx
