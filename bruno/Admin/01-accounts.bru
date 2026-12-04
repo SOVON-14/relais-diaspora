@@ -1,0 +1,23 @@
+meta {
+  name: List accounts (validation)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/admin/accounts
+  body: none
+  auth: bearer
+  params: query {
+    statut: en_attente
+    page: 1
+  }
+}
+
+auth:bearer {
+  token: {{tokenResponsable}}
+}
+
+docs {
+  Comptes intervenants en attente de validation (role responsable|admin).
+}

@@ -1,0 +1,27 @@
+meta {
+  name: List requests
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/requests
+  body: none
+  auth: bearer
+  params: query {
+    type: course
+    statut: publiee
+    quartier_id: 
+    q: 
+    page: 1
+  }
+}
+
+auth:bearer {
+  token: {{tokenIntervenant}}
+}
+
+docs {
+  Filtre type = course|service|maison|construction, statut, quartier_id, recherche q.
+  Un non-admin ne voit que les publiees + ses propres demandes.
+}

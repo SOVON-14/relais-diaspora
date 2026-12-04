@@ -1,0 +1,23 @@
+meta {
+  name: List alerts
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/admin/alerts
+  body: none
+  auth: bearer
+  params: query {
+    statut: nouvelle
+    page: 1
+  }
+}
+
+auth:bearer {
+  token: {{tokenResponsable}}
+}
+
+docs {
+  Alertes creees par le detecteur de contacts (messages, descriptions).
+}

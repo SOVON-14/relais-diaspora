@@ -1,0 +1,27 @@
+meta {
+  name: Declare remise (code)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/missions/{{missionId}}/remise
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenIntervenant}}
+}
+
+body:json {
+  {
+    "code_remise": "483920"
+  }
+}
+
+docs {
+  L'intervenant communique ce code au client en main propre.
+  Stocke uniquement sous forme de hash SHA-256.
+  Ensuite : POST /payments/{id}/confirm-reception avec le meme code.
+}

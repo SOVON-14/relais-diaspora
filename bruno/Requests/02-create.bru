@@ -1,0 +1,49 @@
+meta {
+  name: Create request (course)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/requests
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+body:json {
+  {
+    "type": "course",
+    "titre": "Courses au marche",
+    "description": "Acheter du riz et de l'huile a Bè",
+    "lieu": "Bè, Lomé",
+    "quartier_id": 1,
+    "budget_plafond": 5000,
+    "delai_souhaite": "Demain matin",
+    "details": {
+      "articles": [
+        { "nom": "Riz", "quantite": 2 },
+        { "nom": "Huile", "quantite": 1 }
+      ],
+      "recu_achat": true
+    }
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body.id) bru.setVar("requestId", body.id);
+}
+
+docs {
+  details obligatoire par type :
+  - course : details.articles[{nom,quantite}] (+recu_achat)
+  - service : details.categorie = menage|bricolage|informatique|autre
+  - maison : details.periode_debut + periode_fin (+adresse masquee tant que non attribuee)
+  - construction : details.chantier (+jalons, budget_prevu)
+  Ajouter "brouillon": true pour enregistrer sans publier,
+  puis PATCH avec "publier": true pour publier.
+}

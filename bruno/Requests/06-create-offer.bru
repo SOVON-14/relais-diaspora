@@ -1,0 +1,34 @@
+meta {
+  name: Create offer
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/requests/{{requestId}}/offers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenIntervenant}}
+}
+
+body:json {
+  {
+    "prix": 3500,
+    "delai": "Demain a 10h",
+    "message": "Je connais bien le marche"
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body.id) bru.setVar("offerId", body.id);
+}
+
+docs {
+  Intervenant valide uniquement. prix <= budget_plafond sinon 422.
+  Le message passe par le detecteur de contacts (emails/phones masques).
+  409 si la demande n'est plus publiee.
+}

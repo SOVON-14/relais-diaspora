@@ -1,0 +1,20 @@
+meta {
+  name: Confirm payout
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/payments/{{paymentId}}/confirm-payout
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenIntervenant}}
+}
+
+docs {
+  INTERVENANT confirme avoir recu le versement → paiement cloture,
+  mission confirmee. Doit etre versement_envoye.
+}

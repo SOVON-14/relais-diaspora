@@ -1,0 +1,19 @@
+meta {
+  name: Delete request (brouillon)
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/requests/{{requestId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+docs {
+  Supprime uniquement un brouillon du client connecte. 409 sinon.
+}

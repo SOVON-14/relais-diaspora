@@ -1,0 +1,29 @@
+meta {
+  name: Add step (depart)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/missions/{{missionId}}/steps
+  body: multipart-form
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenIntervenant}}
+}
+
+body:multipart-form {
+  type: depart
+  commentaire: Je demarre la mission
+  position: 0
+}
+
+docs {
+  type = depart|etape|preuve|compte_rendu|litige.
+  depart sur mission attribuee → passe en_cours.
+  Ajouter "photo" (jpeg/png max 5 Mo) pour une preuve :
+  photo: @chemin/vers/photo.jpg
+  Le commentaire passe par le detecteur de contacts.
+}

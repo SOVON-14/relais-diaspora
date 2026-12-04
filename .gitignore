@@ -41,3 +41,4 @@ Thumbs.db
 # Fichiers de travail locaux (ne pas commiter)
 cdc.txt
 arch_review*.txt
+docs/exploitation/

@@ -1,0 +1,24 @@
+meta {
+  name: OTP verify
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/auth/otp/verify
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "123456",
+    "objet": "inscription"
+  }
+}
+
+docs {
+  Endpoint PUBLIC. Verifie l'OTP a 6 chiffres envoye a l'inscription
+  (ou au login si 2FA). objet = inscription | remise | paiement.
+  Le code est simule : il est logge dans storage/logs/laravel.log.
+}

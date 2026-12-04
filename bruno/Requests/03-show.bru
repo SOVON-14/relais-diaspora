@@ -1,0 +1,21 @@
+meta {
+  name: Show request + offers
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/requests/{{requestId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+docs {
+  Detail de la demande + liste des offres recues.
+  Pour une demande type=maison, details.adresse est masque tant que
+  la mission n'est pas attribuee.
+}

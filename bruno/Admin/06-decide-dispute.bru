@@ -1,0 +1,28 @@
+meta {
+  name: Decide dispute
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/admin/disputes/{{paymentId}}/decide
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenResponsable}}
+}
+
+body:json {
+  {
+    "decision": "versement",
+    "motif": "Mission realisee, preuve fournie."
+  }
+}
+
+docs {
+  decision = versement (intervenant paye, mission confirmee)
+          | remboursement (client rembourse, mission annulee).
+  L'entree ADMIN-DECISION est tracee dans le journal du paiement.
+}

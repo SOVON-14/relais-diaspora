@@ -1,0 +1,26 @@
+meta {
+  name: Confirm reception
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/payments/{{paymentId}}/confirm-reception
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+body:json {
+  {
+    "code_remise": "483920"
+  }
+}
+
+docs {
+  CLIENT, apres verification du code_remise donne par l'intervenant.
+  Paiement doit etre sequestre. Code compare en hash (jamais stocke en clair).
+}

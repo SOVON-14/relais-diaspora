@@ -1,0 +1,25 @@
+meta {
+  name: Resolve alert
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/admin/alerts/{{alertId}}/resolve
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenResponsable}}
+}
+
+body:json {
+  {
+    "decision": "Rappel envoye a l'utilisateur, pas de contact externe detecte."
+  }
+}
+
+docs {
+  Marque l'alerte traitee avec la decision du moderateur.
+}

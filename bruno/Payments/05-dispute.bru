@@ -1,0 +1,26 @@
+meta {
+  name: Dispute payment
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/payments/{{paymentId}}/dispute
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+body:json {
+  {
+    "motif": "L'intervenant n'est pas venu"
+  }
+}
+
+docs {
+  Ouvre un litige (statut sequestre ou attente_confirmation).
+  Le responsable tranche ensuite via /admin/disputes/{id}/decide.
+}

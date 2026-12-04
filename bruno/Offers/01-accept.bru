@@ -1,0 +1,26 @@
+meta {
+  name: Accept offer
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/offers/{{offerId}}/accept
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body.mission && body.mission.id) bru.setVar("missionId", body.mission.id);
+}
+
+docs {
+  CLIENT uniquement. Transaction : offre acceptee, autres refusees,
+  demande → attribuee, mission + paiement initie crees.
+  409 si deja traitee (idempotent).
+}

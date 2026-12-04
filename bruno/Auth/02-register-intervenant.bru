@@ -1,0 +1,30 @@
+meta {
+  name: Register intervenant
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "pseudonyme": "intervenant_test",
+    "email": "intervenant_test@exemple.com",
+    "password": "password123",
+    "role": "intervenant",
+    "consentement": true,
+    "langue": "fr",
+    "pays_id": 1,
+    "ville_id": 1
+  }
+}
+
+docs {
+  Inscription intervenant → statut=en_attente + OTP envoye (simule, voir logs Laravel).
+  L'intervenant ne peut proposer d'offres qu'apres validation admin.
+  Reponse : { user, token } → copier token dans {{tokenIntervenant}}.
+}

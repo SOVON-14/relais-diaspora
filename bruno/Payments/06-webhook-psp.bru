@@ -1,0 +1,51 @@
+meta {
+  name: Webhook PSP (fonds_recus)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/webhooks/psp
+  body: json
+  auth: none
+}
+
+headers {
+  X-PSP-Timestamp: {{pspTimestamp}}
+  X-PSP-Signature: {{pspSignature}}
+}
+
+body:json {
+  {
+    "event_id": "evt-demo-001",
+    "payment_ref": "{{paymentId}}",
+    "event": "fonds_reçus",
+    "montant": 3500
+  }
+}
+
+script:pre-request {
+  const crypto = require("crypto");
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const body = JSON.stringify({
+    event_id: "evt-demo-001",
+    payment_ref: bru.getVar("paymentId"),
+    event: "fonds_reçus",
+    montant: 3500
+  });
+  const signature = crypto
+    .createHmac("sha256", bru.getVar("pspSecret"))
+    .update(timestamp + "." + body)
+    .digest("hex");
+  bru.setVar("pspTimestamp", timestamp);
+  bru.setVar("pspSignature", signature);
+}
+
+docs {
+  PUBLIC, auth = signature HMAC-SHA256.
+  signature = HMAC_SHA256(secret, timestamp + "." + corps_brut).
+  Fenetre timestamp : 5 min. event_id rejoue → ignore.
+  events : fonds_reçus (→ sequestre), echec, remboursement.
+  Le script pre-request recalcule la signature a chaque appel —
+  verifier que body:json et le script envoient le MEME corps.
+}

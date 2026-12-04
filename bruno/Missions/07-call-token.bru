@@ -1,0 +1,20 @@
+meta {
+  name: Call token (LiveKit)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/missions/{{missionId}}/call-token
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+docs {
+  Retourne un JWT LiveKit (15 min) pour rejoindre l'appel video
+  de la mission. Participant uniquement.
+}

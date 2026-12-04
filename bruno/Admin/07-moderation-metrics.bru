@@ -1,0 +1,24 @@
+meta {
+  name: Moderation metrics
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/admin/moderation/metrics
+  body: none
+  auth: bearer
+  params: query {
+    page: 1
+    per_page: 50
+  }
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+docs {
+  Metriques du detecteur de contacts sur le corpus etiquete
+  (tests/Corpus/*.txt) : rappel >= 90 %, precision >= 85 % (cible CDC).
+}

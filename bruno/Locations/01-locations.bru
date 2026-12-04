@@ -1,0 +1,21 @@
+meta {
+  name: Locations
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/locations
+  body: none
+  auth: none
+  params: query {
+    type: pays
+    parent_id: 
+  }
+}
+
+docs {
+  Endpoint PUBLIC (utilisable avant login).
+  type = pays | ville | quartier ; parent_id filtre (pays_id pour les villes,
+  ville_id pour les quartiers). Laisser parent_id vide pour les pays.
+}

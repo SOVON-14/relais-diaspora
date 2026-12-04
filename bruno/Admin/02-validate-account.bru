@@ -1,0 +1,26 @@
+meta {
+  name: Validate account
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/admin/accounts/{{userId}}/validate
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenResponsable}}
+}
+
+body:json {
+  {
+    "decision": "valide",
+    "motif_refus": null
+  }
+}
+
+docs {
+  decision = valide | rejete. Rejeter un compte deja traite → 409.
+}

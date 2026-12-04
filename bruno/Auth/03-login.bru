@@ -1,0 +1,24 @@
+meta {
+  name: Login
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "client@relais-diaspora.local",
+    "password": "password"
+  }
+}
+
+docs {
+  Comptes de demo (apres migrate:fresh --seed) :
+  client@ / intervenant@ / responsable@ / admin@relais-diaspora.local — password "password".
+  Reponse : { user, token } → copier dans la variable du role souhaite.
+}

@@ -1,0 +1,22 @@
+meta {
+  name: List disputes
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/admin/disputes
+  body: none
+  auth: bearer
+  params: query {
+    page: 1
+  }
+}
+
+auth:bearer {
+  token: {{tokenResponsable}}
+}
+
+docs {
+  Paiements en litige (ouverts via POST /payments/{id}/dispute).
+}

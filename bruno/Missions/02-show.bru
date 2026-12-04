@@ -1,0 +1,20 @@
+meta {
+  name: Show mission
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/missions/{{missionId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+docs {
+  Detail : frise des etapes + paiement + entrees comptables.
+  Participants uniquement (client, intervenant, admin).
+}

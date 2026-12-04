@@ -1,0 +1,27 @@
+meta {
+  name: Send message
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/missions/{{missionId}}/messages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+body:json {
+  {
+    "contenu": "Bonjour, je suis la pour la mission"
+  }
+}
+
+docs {
+  Si le contenu contient email/telephone/reseaux → flag_contact=true,
+  contenu_affiche masque, alerte creee pour le responsable.
+  Tester avec : "Appelle moi au 90 12 34 56"
+}

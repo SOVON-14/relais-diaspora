@@ -1,0 +1,23 @@
+meta {
+  name: List missions
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/missions
+  body: none
+  auth: bearer
+  params: query {
+    statut: attribuee
+    page: 1
+  }
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+docs {
+  Client → ses missions, intervenant → les siennes, admin → tout.
+}

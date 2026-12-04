@@ -1,0 +1,30 @@
+meta {
+  name: Register client
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "pseudonyme": "client_test",
+    "email": "client_test@exemple.com",
+    "password": "password123",
+    "role": "client",
+    "consentement": true,
+    "langue": "fr",
+    "pays_id": 1,
+    "ville_id": 1,
+    "quartier_id": 1
+  }
+}
+
+docs {
+  Inscription. role=client → statut=valide immediatement.
+  Reponse : { user, token } → copier token dans {{tokenClient}}.
+}

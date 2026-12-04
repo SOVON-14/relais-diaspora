@@ -1,0 +1,27 @@
+meta {
+  name: Update request (brouillon)
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/requests/{{requestId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+body:json {
+  {
+    "titre": "Courses au marche (modifie)",
+    "budget_plafond": 6000,
+    "publier": true
+  }
+}
+
+docs {
+  409 si la demande n'est pas en brouillon. "publier": true publie le brouillon.
+}

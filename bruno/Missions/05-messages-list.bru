@@ -1,0 +1,23 @@
+meta {
+  name: List messages
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/missions/{{missionId}}/messages
+  body: none
+  auth: bearer
+  params: query {
+    per_page: 30
+  }
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+docs {
+  Historique du chat de mission (pagine, 50 max).
+  Reverb notifie les nouveaux messages en temps reel.
+}

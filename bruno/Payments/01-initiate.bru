@@ -1,0 +1,34 @@
+meta {
+  name: Initiate payment
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/payments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+body:json {
+  {
+    "mission_id": {{missionId}},
+    "cle_idempotence": "test-001"
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body.id) bru.setVar("paymentId", body.id);
+}
+
+docs {
+  Idempotent : un seul paiement par mission (mission_id unique).
+  Rejouer avec la meme cle → 200 avec le paiement existant.
+  Le paiement est cree automatiquement a l'acceptation de l'offre ;
+  cet endpoint permet de le recuperer/initier cote PSP.
+}
