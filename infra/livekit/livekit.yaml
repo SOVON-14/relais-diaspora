@@ -1,0 +1,16 @@
+# LiveKit SFU — mode developpement local.
+# La clef "devkey" doit correspondre a LIVEKIT_API_KEY dans api/.env,
+# et le secret a LIVEKIT_API_SECRET (>= 32 caracteres pour HS256).
+port: 7880
+
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+  use_external_ip: false
+
+keys:
+  devkey: dev-livekit-secret-change-me-32chars!
+
+logging:
+  level: info

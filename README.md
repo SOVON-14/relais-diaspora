@@ -13,14 +13,34 @@ appels audio et paiement sequestre a double confirmation.
 - **Infra** : Docker Compose (reseaux edge/app/data) · Nginx · ModSecurity + OWASP CRS
 - **Tests** : Pest · Vitest · Playwright · Bruno · GitHub Actions
 
-## Demarrage
+## Demarrage (Docker)
 
 ```bash
-docker compose up -d
-# front : http://localhost:5173 — api : http://localhost:8000/api/v1
+cp api/.env.example api/.env
+docker compose up -d --build
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate:fresh --seed
 ```
 
-Comptes de demonstration : voir `docs/exploitation/` (a completer).
+| Acces | URL |
+|---|---|
+| API via WAF (ModSecurity, DetectionOnly) | http://localhost/api/v1 |
+| API via nginx (dev, contourne le WAF) | http://localhost:8080/api/v1 |
+| WebSocket Reverb | ws://localhost:8080/app/{REVERB_APP_KEY} |
+| LiveKit (appels) | ws://localhost:7880 |
+| PostgreSQL / Redis | **aucun port publie** (reseau `data` interne) |
+
+Comptes de demo (mot de passe `password`) : `client@`, `intervenant@`,
+`responsable@`, `admin@relais-diaspora.local`.
+
+Commandes utiles : `make up|down|logs|test|migrate|app` (voir `Makefile`).
+
+### Sans Docker (dev local)
+
+PHP local + SQLite : `.env` avec `DB_CONNECTION=sqlite`,
+`DB_DATABASE=database/database.sqlite`, `CACHE_STORE=database`,
+`QUEUE_CONNECTION=database`, `BROADCAST_CONNECTION=log`, puis
+`php artisan migrate:fresh --seed && php artisan serve`.
 
 ## Documentation
 
