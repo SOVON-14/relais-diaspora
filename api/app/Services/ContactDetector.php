@@ -30,10 +30,10 @@ class ContactDetector
             $masked = preg_replace('/[\w.+-]+@[\w-]+\.[\w.]+/', '***', $masked);
         }
 
-        // Telephones internationaux (+33…, +228…)
-        if (preg_match('/\+\d{10,15}/', $masked)) {
+        // Telephones internationaux (+33…, +228…) — separateurs toleres
+        if (preg_match('/\+\d{1,3}(?:[\s.\-]?\d){7,14}/', $masked)) {
             $score = max($score, 0.90);
-            $masked = preg_replace('/\+\d{10,15}/', '***', $masked);
+            $masked = preg_replace('/\+\d{1,3}(?:[\s.\-]?\d){7,14}/', '***', $masked);
         }
 
         // Format togolais +228 sans +
@@ -59,7 +59,7 @@ class ContactDetector
 
         // Numero local a 8 chiffres : seulement credible avec mot-cle de contact,
         // pour ne pas flagger les prix/budgets ("5000 FCFA", "2 sacs de riz").
-        $motCle = preg_match('/\b(appelle|appeler|numero|numéro|tel|tél|phone|contact|joindre|ecris|écris|message sur|mp)\b/i', $texte);
+        $motCle = preg_match('/\b(appelle|appeler|appel|numero|numéro|tel|tél|phone|contact|contacte|contactez|joindre|joint|ecris|écris|ecrivez|message sur|mp)\b/i', $texte);
         if (preg_match('/\b\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/', $masked)) {
             $score = max($score, $motCle ? 0.90 : 0.60);
             if ($motCle) {
