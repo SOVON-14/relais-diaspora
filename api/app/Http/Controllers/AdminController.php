@@ -6,6 +6,7 @@ use App\Models\Alert;
 use App\Models\Payment;
 use App\Models\PaymentEntry;
 use App\Models\User;
+use App\Models\UserDocument;
 use App\Services\ContactDetector;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -118,6 +119,37 @@ class AdminController extends Controller
         });
 
         return response()->json($payment->fresh('entries'));
+    }
+
+    public function documents(Request $request): JsonResponse
+    {
+        $documents = UserDocument::query()
+            ->with('user:id,pseudonyme')
+            ->when($request->query('statut'), fn ($q, $v) => $q->where('statut', $v))
+            ->latest()
+            ->paginate(min((int) $request->query('per_page', 15), 50));
+
+        return response()->json([
+            'data' => $documents->getCollection(),
+            'meta' => ['current_page' => $documents->currentPage(), 'last_page' => $documents->lastPage(), 'total' => $documents->total()],
+        ]);
+    }
+
+    public function decideDocument(Request $request, UserDocument $document): JsonResponse
+    {
+        abort_unless($document->statut === 'en_attente', 409);
+
+        $data = $request->validate([
+            'decision' => ['required', 'in:acceptee,refusee'],
+            'motif_refus' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $document->update([
+            'statut' => $data['decision'],
+            'motif_refus' => $data['decision'] === 'refusee' ? ($data['motif_refus'] ?? null) : null,
+        ]);
+
+        return response()->json($document);
     }
 
     /**

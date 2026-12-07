@@ -47,6 +47,7 @@ class MissionController extends Controller
             'mission' => $mission->load(['request.quartier', 'offer', 'client:id,pseudonyme', 'intervenant:id,pseudonyme', 'payment.entries']),
             'steps' => $mission->steps()->with('auteur:id,pseudonyme')->get(),
             'payment' => $mission->payment?->load('entries'),
+            'review' => $mission->review?->load('auteur:id,pseudonyme'),
         ]);
     }
 

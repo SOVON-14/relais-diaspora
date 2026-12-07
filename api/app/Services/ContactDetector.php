@@ -59,7 +59,7 @@ class ContactDetector
 
         // Numero local a 8 chiffres : seulement credible avec mot-cle de contact,
         // pour ne pas flagger les prix/budgets ("5000 FCFA", "2 sacs de riz").
-        $motCle = preg_match('/\b(appelle|appeler|appel|numero|numéro|tel|tél|phone|contact|contacte|contactez|joindre|joint|ecris|écris|ecrivez|message sur|mp)\b/i', $texte);
+        $motCle = preg_match('/\b(appelle|appeler|appelez|appel|numero|numéro|tel|tél|phone|contact|contacte|contactez|joindre|joint|ecris|écris|ecrivez|message sur|mp)\b/i', $texte);
         if (preg_match('/\b\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/', $masked)) {
             $score = max($score, $motCle ? 0.90 : 0.60);
             if ($motCle) {

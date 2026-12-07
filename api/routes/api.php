@@ -3,12 +3,14 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CallController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MissionController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\RequestController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -53,10 +55,18 @@ Route::prefix('v1')->group(function () {
         Route::post('/payments/{payment}/dispute', [PaymentController::class, 'dispute']);
 
         Route::post('/missions/{mission}/call-token', [CallController::class, 'token']);
+        Route::post('/missions/{mission}/review', [ReviewController::class, 'store'])->middleware('throttle:10,1');
+
+        Route::post('/documents', [DocumentController::class, 'store'])->middleware('throttle:20,1');
+        Route::get('/documents', [DocumentController::class, 'index']);
+        Route::get('/documents/{document}/file', [DocumentController::class, 'file']);
 
         Route::prefix('admin')->middleware('role:responsable,admin')->group(function () {
             Route::get('/accounts', [AdminController::class, 'accounts']);
             Route::post('/accounts/{user}/validate', [AdminController::class, 'validateAccount']);
+            Route::get('/documents', [AdminController::class, 'documents']);
+            Route::post('/documents/{document}/decide', [AdminController::class, 'decideDocument']);
+            Route::get('/documents/{document}/file', [DocumentController::class, 'file']);
             Route::get('/alerts', [AdminController::class, 'alerts']);
             Route::post('/alerts/{alert}/resolve', [AdminController::class, 'resolveAlert']);
             Route::get('/disputes', [AdminController::class, 'disputes']);
