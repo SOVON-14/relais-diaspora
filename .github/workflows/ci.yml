@@ -52,6 +52,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # historique complet : gitleaks a besoin du range base..head de la PR
 
       - name: Gitleaks
         uses: gitleaks/gitleaks-action@v2
