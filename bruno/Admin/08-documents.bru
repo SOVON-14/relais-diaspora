@@ -1,0 +1,24 @@
+meta {
+  name: List documents (admin)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/admin/documents
+  body: none
+  auth: bearer
+  params: query {
+    statut: en_attente
+    page: 1
+  }
+}
+
+auth:bearer {
+  token: {{tokenResponsable}}
+}
+
+docs {
+  File des pieces justificatives a traiter (role responsable|admin).
+  Filtre optionnel : statut = en_attente|acceptee|refusee.
+}

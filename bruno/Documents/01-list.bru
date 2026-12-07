@@ -1,0 +1,19 @@
+meta {
+  name: List my documents
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/documents
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenIntervenant}}
+}
+
+docs {
+  Pieces justificatives de l'utilisateur connecte.
+}

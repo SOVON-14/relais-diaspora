@@ -1,0 +1,20 @@
+meta {
+  name: View document file (admin)
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/admin/documents/{{documentId}}/file
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenResponsable}}
+}
+
+docs {
+  Consultation back-office de la piece — role responsable|admin.
+  Meme fichier que /documents/{id}/file, sans restriction de propriete.
+}

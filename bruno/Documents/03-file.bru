@@ -1,0 +1,20 @@
+meta {
+  name: Download document
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/documents/{{documentId}}/file
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenIntervenant}}
+}
+
+docs {
+  Telechargement du fichier — proprietaire ou admin/responsable
+  uniquement (403 pour un tiers). Reponse binaire.
+}

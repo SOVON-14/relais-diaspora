@@ -1,0 +1,28 @@
+meta {
+  name: Leave review
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/missions/{{missionId}}/review
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenClient}}
+}
+
+body:json {
+  {
+    "note": 5,
+    "commentaire": "Intervenant ponctuel et travail soigne."
+  }
+}
+
+docs {
+  Avis client — uniquement apres statut mission = confirmee,
+  un seul avis par mission (409 sinon). Le commentaire passe
+  le detecteur de contacts (masque + alerte si flag).
+}

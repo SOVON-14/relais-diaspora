@@ -1,0 +1,27 @@
+meta {
+  name: Decide document
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/admin/documents/{{documentId}}/decide
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenResponsable}}
+}
+
+body:json {
+  {
+    "decision": "acceptee"
+  }
+}
+
+docs {
+  decision = acceptee | refusee.
+  refusee → motif_refus conseille (visible par l'intervenant).
+  409 si la piece n'est plus en_attente.
+}
