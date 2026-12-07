@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Mission;
+use App\Models\Offer;
+use App\Models\RequestModel;
 use App\Models\User;
 use Database\Seeders\GeoSeeder;
 use Firebase\JWT\JWT;
@@ -22,11 +24,11 @@ function missionAppel(string $statut = 'en_cours'): array
 {
     $client = User::factory()->create(['role' => 'client', 'statut' => 'valide']);
     $interv = User::factory()->create(['role' => 'intervenant', 'statut' => 'valide']);
-    $demande = \App\Models\RequestModel::create([
+    $demande = RequestModel::create([
         'client_id' => $client->id, 'type' => 'service', 'titre' => 't', 'description' => 'd',
         'lieu' => 'Lomé', 'statut' => 'publiee',
     ]);
-    $offre = \App\Models\Offer::create([
+    $offre = Offer::create([
         'request_id' => $demande->id, 'intervenant_id' => $interv->id,
         'prix' => 5000, 'delai' => 'Demain', 'statut' => 'acceptee',
     ]);

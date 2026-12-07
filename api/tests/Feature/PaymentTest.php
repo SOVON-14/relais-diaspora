@@ -1,12 +1,13 @@
 <?php
 
 use App\Models\Mission;
+use App\Models\Offer;
 use App\Models\Payment;
 use App\Models\PaymentEntry;
+use App\Models\RequestModel;
 use App\Models\User;
 use Database\Seeders\GeoSeeder;
 
-use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
 use function Pest\Laravel\seed;
 
@@ -125,12 +126,12 @@ function contextePaiement(): array
     $client = User::factory()->create(['role' => 'client', 'statut' => 'valide']);
     $intervenant = User::factory()->create(['role' => 'intervenant', 'statut' => 'valide']);
 
-    $demande = \App\Models\RequestModel::create([
+    $demande = RequestModel::create([
         'client_id' => $client->id, 'type' => 'course', 'titre' => 't', 'description' => 'd',
         'lieu' => 'Lomé', 'statut' => 'publiee',
     ]);
 
-    $offre = \App\Models\Offer::create([
+    $offre = Offer::create([
         'request_id' => $demande->id, 'intervenant_id' => $intervenant->id,
         'prix' => 7000, 'delai' => 'Demain', 'statut' => 'acceptee',
     ]);
