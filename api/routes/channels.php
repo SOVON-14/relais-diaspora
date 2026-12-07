@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Mission;
 use Illuminate\Support\Facades\Broadcast;
 
 Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
@@ -7,7 +8,7 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 });
 
 Broadcast::channel('mission.{mission}', function ($user, $mission) {
-    $mission = \App\Models\Mission::find($mission);
+    $mission = Mission::find($mission);
 
     if (! $mission) {
         return false;

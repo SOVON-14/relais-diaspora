@@ -2,7 +2,13 @@
 
 use App\Models\Alert;
 use App\Models\Message;
+use App\Models\Mission;
+use App\Models\Offer;
+use App\Models\RequestModel;
+use App\Models\User;
+use App\Services\ContactDetector;
 use Database\Seeders\GeoSeeder;
+use Illuminate\Support\Facades\DB;
 
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
@@ -31,7 +37,7 @@ it('permet aux participants de lire et ecrire dans le chat', function () {
 });
 
 it('interdit le chat a un tiers', function () {
-    $tiers = \App\Models\User::factory()->create(['role' => 'client', 'statut' => 'valide']);
+    $tiers = User::factory()->create(['role' => 'client', 'statut' => 'valide']);
     $token = $tiers->createToken('t')->plainTextToken;
     app('auth')->forgetGuards();
 
@@ -41,7 +47,8 @@ it('interdit le chat a un tiers', function () {
 
 it('cree une alerte quand le detecteur flag le contenu', function () {
     // Simule une detection en injectant un detecteur qui flag tout.
-    $this->app->instance(\App\Services\ContactDetector::class, new class extends \App\Services\ContactDetector {
+    $this->app->instance(ContactDetector::class, new class extends ContactDetector
+    {
         public function analyze(string $texte): array
         {
             return ['flagged' => true, 'score' => 0.95, 'masked' => '*** *** ***'];
@@ -63,28 +70,28 @@ it('cree une alerte quand le detecteur flag le contenu', function () {
 
 function missionPourChat(): array
 {
-    $client = \App\Models\User::factory()->create(['role' => 'client', 'statut' => 'valide']);
-    $intervenant = \App\Models\User::factory()->create(['role' => 'intervenant', 'statut' => 'valide']);
+    $client = User::factory()->create(['role' => 'client', 'statut' => 'valide']);
+    $intervenant = User::factory()->create(['role' => 'intervenant', 'statut' => 'valide']);
 
-    $demande = \App\Models\RequestModel::create([
+    $demande = RequestModel::create([
         'client_id' => $client->id, 'type' => 'course', 'titre' => 't', 'description' => 'd',
         'lieu' => 'Lomé', 'statut' => 'publiee',
     ]);
 
-    $offre = \App\Models\Offer::create([
+    $offre = Offer::create([
         'request_id' => $demande->id, 'intervenant_id' => $intervenant->id,
         'prix' => 1000, 'delai' => 'Demain', 'statut' => 'proposee',
     ]);
 
-    \Illuminate\Support\Facades\DB::transaction(function () use ($demande, $offre, $client, $intervenant) {
+    DB::transaction(function () use ($demande, $offre, $client, $intervenant) {
         $offre->update(['statut' => 'acceptee']);
         $demande->update(['statut' => 'attribuee']);
-        $mission = \App\Models\Mission::create([
+        $mission = Mission::create([
             'request_id' => $demande->id, 'offer_id' => $offre->id,
             'client_id' => $client->id, 'intervenant_id' => $intervenant->id,
             'statut' => 'attribuee',
         ]);
     });
 
-    return [$client, $intervenant, \App\Models\Mission::first()];
+    return [$client, $intervenant, Mission::first()];
 }

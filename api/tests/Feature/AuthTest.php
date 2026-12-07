@@ -1,13 +1,15 @@
 <?php
 
+use App\Models\Otp;
 use App\Models\User;
+use Database\Seeders\GeoSeeder;
 use Illuminate\Support\Facades\Hash;
 
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
 use function Pest\Laravel\seed;
 
-beforeEach(fn () => seed(\Database\Seeders\GeoSeeder::class));
+beforeEach(fn () => seed(GeoSeeder::class));
 
 it('cree un compte client avec token', function () {
     $response = postJson('/api/v1/auth/register', [
@@ -34,7 +36,7 @@ it('cree un intervenant en attente avec OTP', function () {
     ])->assertCreated();
 
     expect(User::where('email', 'interv@example.com')->value('statut'))->toBe('en_attente');
-    expect(\App\Models\Otp::where('objet', 'inscription')->count())->toBe(1);
+    expect(Otp::where('objet', 'inscription')->count())->toBe(1);
 });
 
 it('refuse une inscription sans consentement', function () {

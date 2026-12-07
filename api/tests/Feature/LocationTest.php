@@ -1,9 +1,13 @@
 <?php
 
+use App\Models\Pays;
+use App\Models\Ville;
+use Database\Seeders\GeoSeeder;
+
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\seed;
 
-beforeEach(fn () => seed(\Database\Seeders\GeoSeeder::class));
+beforeEach(fn () => seed(GeoSeeder::class));
 
 it('liste les pays', function () {
     getJson('/api/v1/locations?type=pays')
@@ -13,7 +17,7 @@ it('liste les pays', function () {
 });
 
 it('liste les villes dependantes d un pays', function () {
-    $togoId = \App\Models\Pays::where('iso_code', 'TG')->value('id');
+    $togoId = Pays::where('iso_code', 'TG')->value('id');
 
     getJson("/api/v1/locations?type=ville&parent_id={$togoId}")
         ->assertOk()
@@ -22,7 +26,7 @@ it('liste les villes dependantes d un pays', function () {
 });
 
 it('liste les quartiers dependants d une ville', function () {
-    $lomeId = \App\Models\Ville::where('nom', 'Lomé')->value('id');
+    $lomeId = Ville::where('nom', 'Lomé')->value('id');
 
     getJson("/api/v1/locations?type=quartier&parent_id={$lomeId}")
         ->assertOk()

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Mission;
 use App\Models\Payment;
 use App\Models\PaymentEntry;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -41,7 +42,7 @@ class PaymentController extends Controller
             ]);
 
             return response()->json($payment->load('entries'), 201);
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             // Concurrence : l'unicite mission_id a rejete le doublon → renvoyer l'existant.
             $driverCode = (int) ($e->errorInfo[1] ?? 0);
             abort_unless(in_array($driverCode, [19, 23505], true), 500);
