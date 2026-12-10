@@ -20,3 +20,16 @@ export async function login(email: string, password: string): Promise<ReponseLog
   localStorage.setItem('token', donnees.token)
   return donnees
 }
+
+
+export async function me(): Promise<Utilisateur> {
+  return requete('/auth/me')
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await requete('/auth/logout', { method: 'POST' })
+  } finally {
+    localStorage.removeItem('token')
+  }
+}
