@@ -1,58 +1,142 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Relais Diaspora — API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST Laravel 13 (PHP 8.4) pour la plateforme de mise en relation diaspora ↔ intervenants
+(corridor Togo ↔ France). Auth Sanctum + OTP, demandes/offres/missions, chat sécurisé par
+détecteur de contacts, paiement séquestré (escrow) avec webhook PSP signé HMAC, appels
+LiveKit, avis et pièces justificatives, back-office de modération.
 
-## About Laravel
+## Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+PHP 8.4 · Laravel 13 · Sanctum · Reverb · PostgreSQL 18 · Redis · LiveKit · Pest
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Installation
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Docker (recommandé — voir `../docker-compose.yml`)
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+docker compose up -d --build        # depuis la racine du dépôt
+docker compose exec app php artisan migrate:fresh --seed
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Le conteneur `app` bind-mount `api/` : `api/.env` doit pointer vers les services Docker :
 
-## Contributing
+```env
+DB_HOST=postgres
+DB_USERNAME=relais
+DB_PASSWORD=relais_dev
+DB_DATABASE=relais_diaspora
+REDIS_HOST=redis
+REDIS_PASSWORD=
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Local sans Docker
 
-## Code of Conduct
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# .env : DB_CONNECTION=sqlite, DB_DATABASE=database/database.sqlite,
+#        CACHE_STORE=database, QUEUE_CONNECTION=database, BROADCAST_CONNECTION=log
+touch database/database.sqlite
+php artisan migrate:fresh --seed
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Tests
 
-## Security Vulnerabilities
+```bash
+php artisan test              # 65 tests Pest (SQLite en mémoire)
+php artisan test --filter=MissionTest
+vendor/bin/pint --test        # lint (CI l'exige)
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Couverture : auth/OTP, requests, offers, missions (workflow + concurrence),
+messages + ContactDetector (corpus 60 msgs, rappel ≥0.90 / précision ≥0.85),
+paiements (escrow, webhook HMAC, litiges), call-token, reviews, documents (anti-IDOR),
+admin (validation, alertes, disputes, métriques).
 
-## License
+## Variables d'environnement clés
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Variable | Rôle |
+|---|---|
+| `DB_*`, `REDIS_*` | PostgreSQL / Redis |
+| `REVERB_APP_ID/KEY/SECRET`, `REVERB_HOST/PORT/SCHEME` | WebSocket (canal `private-mission.{id}`) |
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Tokens d'appel — doivent matcher `infra/livekit/livekit.yaml` |
+| `PSP_SECRET` | Secret HMAC des webhooks PSP |
+| `FILESYSTEM_DISK` | `local` (privé : `storage/app/private`) pour les documents |
+
+## Routes (`/api/v1`)
+
+### Public
+
+| Méthode | Route | Contrôleur |
+|---|---|---|
+| POST | `/auth/register` | AuthController@register (throttle 10/min) |
+| POST | `/auth/login` | AuthController@login |
+| POST | `/auth/otp/verify` | AuthController@otpVerify |
+| GET | `/locations?type=pays\|ville\|quartier&parent_id=` | LocationController@index |
+| POST | `/webhooks/psp` | PaymentController@webhook (HMAC, throttle 60/min) |
+
+### Authentifié (Sanctum)
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| POST | `/auth/logout`, GET `/auth/me` | session |
+| GET/POST | `/requests`, GET/PATCH/DELETE `/requests/{id}` | demandes |
+| POST | `/requests/{id}/offers` | déposer une offre (20/min) |
+| POST | `/offers/{id}/accept`, `/offers/{id}/withdraw` | matching |
+| GET | `/missions`, GET `/missions/{id}` | suivi (inclut `review`) |
+| POST | `/missions/{id}/steps`, `/missions/{id}/remise` | workflow |
+| GET/POST | `/missions/{id}/messages` | chat + ContactDetector (60/min) |
+| POST/GET | `/payments`, GET `/payments/{id}` | escrow |
+| POST | `/payments/{id}/confirm-reception`, `/confirm-payout`, `/dispute` | double confirmation / litige |
+| POST | `/missions/{id}/call-token` | token LiveKit (membres uniquement) |
+| POST | `/missions/{id}/review` | avis client post-clôture (10/min, 1/mission) |
+| POST/GET | `/documents`, GET `/documents/{id}/file` | pièces (upload ≤5 Mo, EXIF strip, anti-IDOR) |
+
+### Admin (`role:responsable,admin`)
+
+`GET /admin/accounts` · `POST /admin/accounts/{user}/validate` ·
+`GET /admin/documents` · `POST /admin/documents/{id}/decide` ·
+`GET /admin/documents/{id}/file` · `GET /admin/alerts` ·
+`POST /admin/alerts/{id}/resolve` · `GET /admin/disputes` ·
+`POST /admin/disputes/{payment}/decide` · `GET /admin/moderation/metrics`
+
+## Sécurité implémentée
+
+- **ContactDetector** (`app/Services/ContactDetector.php`) : scoring regex sur chaque message
+  et commentaire d'avis → masquage `***` + `Alert` admin si coordonnées.
+  Évaluation : `scripts/detect-eval.py` (à la racine) + `docs/securite/corpus-resultats.md`.
+- **Webhook PSP** : signature HMAC vérifiée avant tout traitement.
+- **Paiement** : séquestre jusqu'à double confirmation (réception client + payout).
+- **Documents** : disque privé, re-encodage GD pour suppression EXIF, téléchargement
+  réservé au propriétaire et à l'admin.
+- **Autorisation** : ownership vérifié dans chaque contrôleur (client/intervenant/admin
+  selon la ressource), middleware `role:` pour l'admin.
+- **Concurrence** : `lockForUpdate` sur les transitions critiques (acceptation d'offre,
+  paiement) — pas de check-then-act.
+
+## Structure
+
+```
+app/
+  Http/Controllers/   # un contrôleur par ressource
+  Http/Middleware/    # EnsureRole
+  Http/Requests/      # FormRequests (validation)
+  Models/             # Eloquent + relations
+  Services/           # ContactDetector
+  Events/             # MessageSent (broadcast Reverb)
+database/
+  migrations/         # 15 migrations (geo, users, requests, offers, missions,
+                      # steps, messages, alerts, payments, payment_entries,
+                      # reviews, user_documents, otps, tokens)
+  seeders/            # GeoSeeder (TG/FR + villes + quartiers), DemoUsersSeeder
+routes/api.php        # toutes les routes /api/v1
+openapi.yaml          # contrat API (source de vérité front/back)
+tests/                # Pest : Feature + Unit + Corpus
+```
+
+## CI
+
+`.github/workflows/ci.yml` : `pint --test` + `php artisan test` (PHP 8.4, sqlite)
+et gitleaks (secrets) sur chaque PR.
