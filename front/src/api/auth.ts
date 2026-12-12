@@ -33,3 +33,24 @@ export async function logout(): Promise<void> {
     localStorage.removeItem('token')
   }
 }
+
+export type DonneesInscription = {
+  pseudonyme: string
+  email: string
+  password: string
+  role: 'client' | 'intervenant'
+  consentement: boolean
+  langue: string
+  pays_id: number
+  ville_id: number
+  quartier_id: number
+}
+
+export async function register(donnees: DonneesInscription): Promise<ReponseLogin> {
+  const reponse: ReponseLogin = await requete('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(donnees),
+  })
+  localStorage.setItem('token', reponse.token)
+  return reponse
+}
