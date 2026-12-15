@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import { Badge } from '../../components/ui/Badge'
 import { useUtilisateur } from '../../hooks/useUtilisateur'
-import { chargerMission, ajouterEtape, deposerCodeRemise, deposerAvis, jetonAppel } from '../../api/missions'
+import { chargerMission, ajouterEtape, deposerCodeRemise, deposerAvis } from '../../api/missions'
 import type { DetailMission, TypeEtape } from '../../api/missions'
 import { ErreurApi } from '../../api/client'
 
@@ -102,15 +102,6 @@ export default function DetailMission() {
     }
   }
 
-  async function appel() {
-    try {
-      await jetonAppel(mission.id)
-      alert('Session d’appel autorisée — le client WebRTC sera branché prochainement.')
-    } catch (e) {
-      setErreur(e instanceof ErreurApi ? e.message : 'Appel indisponible.')
-    }
-  }
-
   return (
     <Layout>
       <div className="bg-white rounded-2xl p-4 shadow-sm">
@@ -125,9 +116,9 @@ export default function DetailMission() {
           <Link to={`/missions/${mission.id}/chat`} className="flex-1 text-center bg-beige rounded-xl py-2 text-sm font-semibold">
             💬 Chat
           </Link>
-          <button onClick={appel} className="flex-1 bg-beige rounded-xl py-2 text-sm font-semibold">
+          <Link to={`/missions/${mission.id}/appel`} className="flex-1 text-center bg-beige rounded-xl py-2 text-sm font-semibold">
             📞 Appeler
-          </button>
+          </Link>
         </div>
       </div>
 

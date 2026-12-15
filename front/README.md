@@ -68,8 +68,9 @@ src/
 | `/` | Dashboard : demandes + missions actives |
 | `/demandes/nouvelle` `/demandes/:id` | Création 4 types + détail/offres |
 | `/missions` `/missions/:id` | Liste + frise étapes, code remise, avis |
-| `/missions/:id/chat` `/missions/:id/paiement` | Conversation + paiement |
+| `/missions/:id/chat` `/missions/:id/paiement` `/missions/:id/appel` | Conversation (Reverb) + paiement + appel LiveKit |
 | `/profil` | Identité, documents (intervenant), logout |
+| `/admin` `/admin/comptes` `/admin/alertes` `/admin/litiges` | Back-office (rôles responsable/admin) |
 
 ## Règles métier côté front
 
@@ -82,8 +83,9 @@ src/
 ## État / limites
 
 - ✅ Parcours client + intervenant complet (demandes → offres → mission → paiement → avis)
+- ✅ Back-office admin (comptes, alertes, litiges, métriques)
+- ✅ Chat temps réel Reverb (`VITE_REVERB_*`) + polling de secours
+- ✅ Appel audio LiveKit (`livekit-client`, salon `mission-{id}`)
 - ✅ PWA installable (build prod)
-- ⏳ Chat en **polling 5 s** (Reverb prévu via `VITE_REVERB_*`)
-- ⏳ Appel : token LiveKit récupéré, UI temps réel à faire
-- ⏳ Pages admin à venir (modules `api/admin.ts` prêts)
+- ✅ Tests smoke Playwright (`npm run test:e2e`)
 - ⏳ Alignement final sur les écrans **Figma**

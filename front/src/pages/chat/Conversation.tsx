@@ -6,6 +6,7 @@ import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { chargerMessages, envoyerMessage } from '../../api/messages'
 import type { Message } from '../../api/messages'
 import { chargerMission } from '../../api/missions'
+import { clientEcho } from '../../lib/echo'
 import { ErreurApi } from '../../api/client'
 
 export default function Conversation() {
@@ -31,8 +32,23 @@ export default function Conversation() {
     chargerMission(Number(id))
       .then((d) => setTitre(d.mission.request?.titre ?? 'Mission'))
       .catch(() => {})
-    timerRef.current = setInterval(recharger, 5000)
-    return () => { if (timerRef.current) clearInterval(timerRef.current) }
+
+    // Temps réel via Reverb (canal privé mission.{id}) ; polling en secours.
+    const echo = clientEcho()
+    let canal: { listen: (e: string, cb: () => void) => unknown; stopListening?: unknown } | null = null
+    if (echo) {
+      try {
+        canal = echo.private(`mission.${id}`).listen('MessageSent', recharger)
+      } catch {
+        canal = null
+      }
+    }
+    timerRef.current = setInterval(recharger, canal ? 15000 : 5000)
+
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current)
+      if (canal && echo) echo.leave(`mission.${id}`)
+    }
   }, [id, recharger, utilisateur])
 
   useEffect(() => {

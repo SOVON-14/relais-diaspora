@@ -10,6 +10,11 @@ import DetailMission from './pages/missions/Detail'
 import Conversation from './pages/chat/Conversation'
 import Paiement from './pages/payments/Paiement'
 import Profil from './pages/profil/Profil'
+import Admin from './pages/admin/Admin'
+import AdminComptes from './pages/admin/AdminComptes'
+import AdminAlertes from './pages/admin/AdminAlertes'
+import AdminLitiges from './pages/admin/AdminLitiges'
+import Appel from './pages/calls/Appel'
 
 function App() {
   return (
@@ -25,7 +30,13 @@ function App() {
       <Route path="/missions/:id" element={<DetailMission />} />
       <Route path="/missions/:id/chat" element={<Conversation />} />
       <Route path="/missions/:id/paiement" element={<Paiement />} />
+      <Route path="/missions/:id/appel" element={<Appel />} />
       <Route path="/profil" element={<Profil />} />
+
+      <Route path="/admin" element={<Admin />} />
+      <Route path="/admin/comptes" element={<AdminComptes />} />
+      <Route path="/admin/alertes" element={<AdminAlertes />} />
+      <Route path="/admin/litiges" element={<AdminLitiges />} />
 
       <Route path="*" element={<Navigate to="/connexion" replace />} />
     </Routes>

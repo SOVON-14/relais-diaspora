@@ -3,6 +3,7 @@ import { requete } from './client'
 export type Utilisateur = {
   id: number
   pseudonyme: string
+  email?: string
   role: 'client' | 'intervenant' | 'responsable' | 'admin'
   statut: string
 }
