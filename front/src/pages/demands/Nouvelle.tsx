@@ -1,0 +1,264 @@
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import Layout from '../../components/Layout'
+import { ErreurApi } from '../../api/client'
+import { creerDemande } from '../../api/demandes'
+import type { TypeDemande, DetailsDemande, Demande } from '../../api/demandes'
+import { chargerLieux } from '../../api/locations'
+import type { Lieu } from '../../api/locations'
+
+const TYPES: { valeur: TypeDemande; label: string; icon: string }[] = [
+  { valeur: 'course', label: 'Course', icon: '🛒' },
+  { valeur: 'service', label: 'Service', icon: '🧹' },
+  { valeur: 'maison', label: 'Maison vide', icon: '🏡' },
+  { valeur: 'construction', label: 'Construction', icon: '🏗' },
+]
+
+const CATEGORIES_SERVICE = ['menage', 'bricolage', 'informatique', 'garde_enfant', 'autre']
+
+export default function NouvelleDemande() {
+  const navigate = useNavigate()
+  const [type, setType] = useState<TypeDemande>('service')
+  const [titre, setTitre] = useState('')
+  const [description, setDescription] = useState('')
+  const [lieu, setLieu] = useState('')
+  const [budget, setBudget] = useState('')
+  const [delai, setDelai] = useState('')
+  const [categorie, setCategorie] = useState('menage')
+  const [villes, setVilles] = useState<Lieu[]>([])
+  const [quartiers, setQuartiers] = useState<Lieu[]>([])
+  const [pays, setPays] = useState<Lieu[]>([])
+  const [villeId, setVilleId] = useState('')
+  const [quartierId, setQuartierId] = useState('')
+  const [paysId, setPaysId] = useState('')
+  const [erreur, setErreur] = useState('')
+  const [chargement, setChargement] = useState(false)
+
+  // Cascade pays → villes → quartiers : reset dans les handlers, fetch dans les effets
+  function choisirPays(id: string) {
+    setPaysId(id)
+    setVilleId('')
+    setQuartierId('')
+    setVilles([])
+    setQuartiers([])
+  }
+
+  function choisirVille(id: string) {
+    setVilleId(id)
+    setQuartierId('')
+    setQuartiers([])
+  }
+
+  useEffect(() => {
+    chargerLieux('pays').then(setPays).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (!paysId) return
+    chargerLieux('ville', Number(paysId)).then(setVilles).catch(() => {})
+  }, [paysId])
+
+  useEffect(() => {
+    if (!villeId) return
+    chargerLieux('quartier', Number(villeId)).then(setQuartiers).catch(() => {})
+  }, [villeId])
+
+  function details(): DetailsDemande {
+    if (type === 'service') {
+      return { categorie }
+    }
+    return {}
+  }
+
+  async function envoyer(brouillon: boolean) {
+    setErreur('')
+    setChargement(true)
+    try {
+      const donnees = {
+        type,
+        titre: titre.trim(),
+        description: description.trim() || undefined,
+        lieu: lieu.trim() || undefined,
+        budget_plafond: budget ? Number(budget) : undefined,
+        delai_souhaite: delai.trim() || undefined,
+        quartier_id: quartierId ? Number(quartierId) : undefined,
+        details: details(),
+        brouillon,
+        publier: !brouillon,
+      }
+      const demande: Demande = await creerDemande(donnees)
+      if (brouillon) {
+        navigate('/')
+      } else {
+        navigate(`/demandes/${demande.id}`)
+      }
+    } catch (e) {
+      setErreur(e instanceof ErreurApi ? e.message : 'Impossible de publier la demande.')
+    } finally {
+      setChargement(false)
+    }
+  }
+
+  async function soumettre(event: FormEvent) {
+    event.preventDefault()
+    await envoyer(false)
+  }
+
+  return (
+    <Layout>
+      <h1 className="text-xl font-bold text-vert">Nouvelle demande</h1>
+
+      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Type de demande">
+        {TYPES.map((t) => (
+          <button
+            key={t.valeur}
+            type="button"
+            role="radio"
+            aria-checked={type === t.valeur}
+            onClick={() => setType(t.valeur)}
+            className={`bg-white rounded-2xl p-3 text-center shadow-sm border-2 ${
+              type === t.valeur ? 'border-vert' : 'border-transparent'
+            }`}
+          >
+            <span className="text-2xl" aria-hidden="true">{t.icon}</span>
+            <p className="text-sm font-semibold">{t.label}</p>
+          </button>
+        ))}
+      </div>
+
+      <form onSubmit={soumettre} className="flex flex-col gap-4">
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-semibold">Titre</span>
+          <input
+            required
+            maxLength={140}
+            value={titre}
+            onChange={(e) => setTitre(e.target.value)}
+            placeholder="ex. Ménage complet appartement"
+            className="bg-white rounded-xl px-4 py-3 border border-bordure"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-semibold">Description</span>
+          <textarea
+            required
+            rows={4}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Décrivez la mission : surfaces, produits, contraintes…"
+            className="bg-white rounded-xl px-4 py-3 border border-bordure"
+          />
+        </label>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-semibold">Lieu</span>
+            <input
+              required
+              value={lieu}
+              onChange={(e) => setLieu(e.target.value)}
+              placeholder="Ville, quartier"
+              className="bg-white rounded-xl px-4 py-3 border border-bordure"
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-semibold">Budget max (FCFA)</span>
+            <input
+              type="number"
+              min="0"
+              value={budget}
+              onChange={(e) => setBudget(e.target.value)}
+              placeholder="ex. 30000"
+              className="bg-white rounded-xl px-4 py-3 border border-bordure"
+            />
+          </label>
+        </div>
+
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-semibold">Délai souhaité</span>
+          <input
+            value={delai}
+            onChange={(e) => setDelai(e.target.value)}
+            placeholder="ex. sous 48 h"
+            className="bg-white rounded-xl px-4 py-3 border border-bordure"
+          />
+        </label>
+
+        {type === 'service' && (
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-semibold">Catégorie</span>
+            <select
+              value={categorie}
+              onChange={(e) => setCategorie(e.target.value)}
+              className="bg-white rounded-xl px-4 py-3 border border-bordure"
+            >
+              {CATEGORIES_SERVICE.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        <div className="grid grid-cols-3 gap-2">
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-semibold">Pays</span>
+            <select
+              value={paysId}
+              onChange={(e) => choisirPays(e.target.value)}
+              className="bg-white rounded-xl px-3 py-3 border border-bordure text-sm"
+            >
+              <option value="">—</option>
+              {pays.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-semibold">Ville</span>
+            <select
+              value={villeId}
+              onChange={(e) => choisirVille(e.target.value)}
+              className="bg-white rounded-xl px-3 py-3 border border-bordure text-sm"
+              disabled={!paysId}
+            >
+              <option value="">—</option>
+              {villes.map((v) => <option key={v.id} value={v.id}>{v.nom}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-semibold">Quartier</span>
+            <select
+              value={quartierId}
+              onChange={(e) => setQuartierId(e.target.value)}
+              className="bg-white rounded-xl px-3 py-3 border border-bordure text-sm"
+              disabled={!villeId}
+            >
+              <option value="">—</option>
+              {quartiers.map((q) => <option key={q.id} value={q.id}>{q.nom}</option>)}
+            </select>
+          </label>
+        </div>
+
+        {erreur && <p className="text-sm text-red-600">{erreur}</p>}
+
+        <div className="flex gap-3">
+          <button
+            type="button"
+            disabled={chargement}
+            onClick={() => envoyer(true)}
+            className="flex-1 bg-white border border-bordure font-semibold py-3 rounded-xl"
+          >
+            Brouillon
+          </button>
+          <button
+            type="submit"
+            disabled={chargement}
+            className="flex-[2] bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50"
+          >
+            {chargement ? 'Publication…' : 'Publier'}
+          </button>
+        </div>
+      </form>
+    </Layout>
+  )
+}
