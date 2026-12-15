@@ -11,7 +11,11 @@ use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\RequestController;
 use App\Http\Controllers\ReviewController;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
+
+// Auth WebSocket pour les canaux prives (Sanctum Bearer, pas de CSRF en API-only).
+Broadcast::routes(['prefix' => 'api', 'middleware' => ['api', 'auth:sanctum']]);
 
 Route::prefix('v1')->group(function () {
     Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
