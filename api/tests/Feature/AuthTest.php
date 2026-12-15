@@ -80,3 +80,66 @@ it('protège /auth/me et /auth/logout', function () {
     postJson('/api/v1/auth/logout', [], ['Authorization' => "Bearer {$token}"])
         ->assertNoContent();
 });
+
+it('verifie un OTP inscription avec le token du user', function () {
+    $user = User::factory()->create();
+    Otp::create([
+        'user_id' => $user->id,
+        'email' => $user->email,
+        'objet' => 'inscription',
+        'code_hash' => hash('sha256', '123456'),
+        'expire_le' => now()->addMinutes(10),
+    ]);
+    $token = $user->createToken('test')->plainTextToken;
+
+    postJson('/api/v1/auth/otp/verify', ['code' => '123456'], ['Authorization' => "Bearer {$token}"])
+        ->assertOk()
+        ->assertJsonPath('message', 'Code accepte.');
+
+    expect(Otp::first()->consomme_le)->not->toBeNull();
+});
+
+it('exige une authentification pour verifier un OTP', function () {
+    postJson('/api/v1/auth/otp/verify', ['code' => '123456'])->assertUnauthorized();
+});
+
+it('refuse le code OTP d\'un autre utilisateur', function () {
+    $a = User::factory()->create();
+    $b = User::factory()->create();
+    Otp::create([
+        'user_id' => $b->id,
+        'email' => $b->email,
+        'objet' => 'inscription',
+        'code_hash' => hash('sha256', '123456'),
+        'expire_le' => now()->addMinutes(10),
+    ]);
+    $tokenA = $a->createToken('test')->plainTextToken;
+
+    postJson('/api/v1/auth/otp/verify', ['code' => '123456'], ['Authorization' => "Bearer {$tokenA}"])
+        ->assertUnprocessable();
+
+    expect(Otp::first()->consomme_le)->toBeNull();
+});
+
+it('bloque apres 5 tentatives de code errone', function () {
+    $user = User::factory()->create();
+    Otp::create([
+        'user_id' => $user->id,
+        'email' => $user->email,
+        'objet' => 'inscription',
+        'code_hash' => hash('sha256', '123456'),
+        'expire_le' => now()->addMinutes(10),
+    ]);
+    $token = $user->createToken('test')->plainTextToken;
+
+    for ($i = 0; $i < 5; $i++) {
+        postJson('/api/v1/auth/otp/verify', ['code' => '000000'], ['Authorization' => "Bearer {$token}"])
+            ->assertUnprocessable();
+    }
+
+    // 6e tentative : meme le bon code est refuse
+    postJson('/api/v1/auth/otp/verify', ['code' => '123456'], ['Authorization' => "Bearer {$token}"])
+        ->assertUnprocessable();
+
+    expect(Otp::first()->consomme_le)->toBeNull();
+});

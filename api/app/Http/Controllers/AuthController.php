@@ -60,15 +60,25 @@ class AuthController extends Controller
 
     public function otpVerify(OtpVerifyRequest $request): JsonResponse
     {
-        $otp = Otp::where('objet', $request->validated('objet'))
-            ->where('code_hash', hash('sha256', $request->validated('code')))
+        $data = $request->validated();
+        $objet = $data['objet'] ?? 'inscription';
+
+        $otp = Otp::where('user_id', $request->user()->id)
+            ->where('objet', $objet)
             ->whereNull('consomme_le')
             ->where('expire_le', '>', now())
-            ->where('tentatives', '<', 5)
             ->latest()
             ->first();
 
-        if (! $otp) {
+        if (! $otp || $otp->tentatives >= 5) {
+            $otp?->increment('tentatives');
+
+            return response()->json(['message' => 'Code invalide, expire ou trop de tentatives.'], 422);
+        }
+
+        if (! hash_equals($otp->code_hash, hash('sha256', $data['code']))) {
+            $otp->increment('tentatives');
+
             return response()->json(['message' => 'Code invalide ou expire.'], 422);
         }
 

@@ -17,7 +17,6 @@ Route::prefix('v1')->group(function () {
     Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login']);
-        Route::post('/otp/verify', [AuthController::class, 'otpVerify']);
     });
 
     // Listes dependantes publiques : utilisees par l'onboarding avant login.
@@ -29,6 +28,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::post('/auth/otp/verify', [AuthController::class, 'otpVerify'])->middleware('throttle:10,1');
 
         Route::get('/requests', [RequestController::class, 'index']);
         Route::post('/requests', [RequestController::class, 'store'])->middleware('throttle:20,1');
