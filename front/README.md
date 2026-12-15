@@ -1,75 +1,89 @@
-# React + TypeScript + Vite
+# Relais Diaspora — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+PWA React + TypeScript + Vite pour la plateforme de mise en relation
+diaspora Togo ↔ France. Consomme l'API Laravel (`api/`) via Sanctum
+(tokens Bearer).
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React 19 + TypeScript + Vite 8**
+- **Tailwind CSS 4** — tokens : vert `#07513F`, beige `#F7F0E8`, doré `#C9A24B`, DM Sans
+- **react-router-dom** — routes par parcours
+- **vite-plugin-pwa** — manifeste, icônes maskable, service worker (`npm run build`)
+- Aucun framework UI externe : composants maison
 
-## React Compiler
+## Installation
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+cd front
+npm install
+cp .env.example .env   # puis ajuster VITE_API_URL
+npm run dev            # http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Variables (`.env`, non commité) :
 
 ```
+VITE_API_URL=http://localhost:8080/api/v1   # Docker/nginx
+VITE_REVERB_KEY=...                          # temps réel (chat/mission)
+VITE_REVERB_HOST=localhost
+VITE_REVERB_PORT=8080
+```
+
+## Scripts
+
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | serveur de dev (HMR) |
+| `npm run build` | `tsc -b` + build prod + SW PWA |
+| `npm run preview` | sert `dist/` (port 4173) |
+| `npm run lint` | ESLint (react-hooks, react-refresh) |
+
+## Architecture
+
+```
+src/
+├── api/            # couche HTTP — 1 module par domaine
+│   ├── client.ts   # requete() : Bearer token, ErreurApi, FormData
+│   ├── auth.ts     # login / register / me / logout / OTP
+│   ├── locations.ts# cascade pays → villes → quartiers
+│   ├── demandes.ts # /requests
+│   ├── offres.ts   # proposer / accepter / retirer
+│   ├── missions.ts # missions, étapes (photo), remise, avis, call-token
+│   ├── messages.ts # chat paginé
+│   ├── paiements.ts# séquestre, code remise, versement, litige
+│   ├── admin.ts    # back-office
+│   └── documents.ts# pièces justificatives
+├── components/     # Layout (nav + guard), ui/Badge
+├── hooks/          # useUtilisateur (auth guard)
+├── lib/format.ts   # fmtMontant, tempsRelatif
+└── pages/          # auth, Accueil, demands, missions, chat, payments, profil
+```
+
+## Routes
+
+| Route | Écran |
+|---|---|
+| `/connexion` `/inscription` `/verification-otp` | Auth (hors layout) |
+| `/` | Dashboard : demandes + missions actives |
+| `/demandes/nouvelle` `/demandes/:id` | Création 4 types + détail/offres |
+| `/missions` `/missions/:id` | Liste + frise étapes, code remise, avis |
+| `/missions/:id/chat` `/missions/:id/paiement` | Conversation + paiement |
+| `/profil` | Identité, documents (intervenant), logout |
+
+## Règles métier côté front
+
+- Offres réservées aux **intervenants validés** (`statut === 'valide'`)
+- "Confirmer la remise" affiché uniquement si paiement `sequestre`
+- Étapes : types `depart|etape|preuve|compte_rendu|litige` + `position` auto
+- Chat : `contenu_affiche` affiché, bulles `flag_contact` masquées `***`
+- Uploads photo via `FormData` (EXIF supprimés côté serveur)
+
+## État / limites
+
+- ✅ Parcours client + intervenant complet (demandes → offres → mission → paiement → avis)
+- ✅ PWA installable (build prod)
+- ⏳ Chat en **polling 5 s** (Reverb prévu via `VITE_REVERB_*`)
+- ⏳ Appel : token LiveKit récupéré, UI temps réel à faire
+- ⏳ Pages admin à venir (modules `api/admin.ts` prêts)
+- ⏳ Alignement final sur les écrans **Figma**
