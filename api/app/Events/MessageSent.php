@@ -20,6 +20,11 @@ class MessageSent implements ShouldBroadcast
         return new PrivateChannel("mission.{$this->message->mission_id}");
     }
 
+    public function broadcastAs(): string
+    {
+        return 'MessageSent';
+    }
+
     public function broadcastWith(): array
     {
         // On ne pousse que l'id : le front re-fetch le message via GET /messages
