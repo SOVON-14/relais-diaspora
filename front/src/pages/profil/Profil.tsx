@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { logout } from '../../api/auth'
@@ -91,6 +91,12 @@ export default function Profil() {
           <input type="file" accept="image/jpeg,image/png,application/pdf" onChange={televerser} disabled={envoi} />
           {envoi && <p className="text-sm text-gray-500">Envoi…</p>}
         </section>
+      )}
+
+      {['responsable', 'admin'].includes(utilisateur?.role ?? '') && (
+        <Link to="/admin" className="block bg-vert text-white text-center font-bold py-3 rounded-2xl">
+          ⚙ Back-office
+        </Link>
       )}
 
       {erreur && <p className="text-sm text-red-600">{erreur}</p>}
