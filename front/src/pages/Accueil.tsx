@@ -35,7 +35,13 @@ function Accueil() {
         </h1>
         <p className="text-gray-500 mb-6">Rôle : {utilisateur.role}</p>
 
-        
+        {utilisateur.statut === 'en_attente' && (
+          <p className="text-sm text-amber-700 bg-amber-50 rounded-xl p-3 mb-6">
+            Votre compte intervenant est en attente de validation par l'équipe
+            Relais Diaspora. Vous pourrez proposer des offres une fois validé.
+          </p>
+        )}
+
         <button
           onClick={deconnecter}
           className="w-full bg-vert text-white font-bold py-3 rounded-xl"

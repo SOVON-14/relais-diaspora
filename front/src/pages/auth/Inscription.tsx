@@ -37,7 +37,9 @@ function Inscription() {
     setVilles([])
     setQuartiers([])
     if (valeur) {
-      chargerLieux('ville', Number(valeur)).then(setVilles)
+      chargerLieux('ville', Number(valeur))
+        .then(setVilles)
+        .catch(() => setErreur('Impossible de charger les villes.'))
     }
   }
 
@@ -46,7 +48,9 @@ function Inscription() {
     setQuartierId('')
     setQuartiers([])
     if (valeur) {
-      chargerLieux('quartier', Number(valeur)).then(setQuartiers)
+      chargerLieux('quartier', Number(valeur))
+        .then(setQuartiers)
+        .catch(() => setErreur('Impossible de charger les quartiers.'))
     }
   }
 
@@ -74,7 +78,9 @@ function Inscription() {
         ville_id: Number(villeId),
         quartier_id: Number(quartierId),
       })
-      navigate('/')
+      // Intervenant : verification OTP d'abord, puis attente de validation admin.
+      // Client : compte valide immediatement.
+      navigate(role === 'intervenant' ? '/verification-otp' : '/')
     } catch (e) {
       setErreur(e instanceof ErreurApi ? e.message : 'Impossible de joindre le serveur.')
     } finally {

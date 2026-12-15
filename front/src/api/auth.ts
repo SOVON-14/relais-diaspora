@@ -54,3 +54,10 @@ export async function register(donnees: DonneesInscription): Promise<ReponseLogi
   localStorage.setItem('token', reponse.token)
   return reponse
 }
+
+export async function verifierOtp(code: string): Promise<void> {
+  await requete('/auth/otp/verify', {
+    method: 'POST',
+    body: JSON.stringify({ code, objet: 'inscription' }),
+  })
+}
