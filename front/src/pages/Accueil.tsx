@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Layout from '../components/Layout'
+import Reveal from '../components/Reveal'
 import { Badge, BadgeType } from '../components/ui/Badge'
 import { fmtMontant, tempsRelatif } from '../lib/format'
 import { useUtilisateur } from '../hooks/useUtilisateur'
@@ -87,7 +88,8 @@ export default function Accueil() {
       )}
 
       {missionsActives.length > 0 && (
-        <section>
+        <Reveal delai={0}>
+<section>
           <h2 className="font-bold text-vert mb-2">Mes missions</h2>
           <div className="flex flex-col gap-2">
             {missionsActives.map((m) => (
@@ -107,10 +109,12 @@ export default function Accueil() {
             ))}
           </div>
         </section>
+</Reveal>
       )}
 
       {utilisateur?.role === 'client' && (
-        <section>
+        <Reveal delai={80}>
+<section>
           <h2 className="font-bold text-vert mb-2">Mes demandes</h2>
           {mesDemandes.length === 0 ? (
             <p className="text-sm text-gray-400">Aucune demande pour le moment.</p>
@@ -120,15 +124,18 @@ export default function Accueil() {
             </div>
           )}
         </section>
+</Reveal>
       )}
 
       {explorer.length > 0 && (
-        <section>
+        <Reveal delai={160}>
+<section>
           <h2 className="font-bold text-vert mb-2">Explorer les demandes</h2>
           <div className="flex flex-col gap-2">
             {explorer.map((d) => <CarteDemande key={d.id} demande={d} />)}
           </div>
         </section>
+</Reveal>
       )}
     </Layout>
   )

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Icone from '../components/Icone'
 import type { NomIcone } from '../components/Icone'
 import Carrousel from '../components/Carrousel'
+import Reveal from '../components/Reveal'
 
 const SLIDES: { src: string; alt: string; titre: string; texte: string }[] = [
   {
@@ -86,7 +87,8 @@ export default function Landing() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-10 flex flex-col gap-14">
-        <section className="text-center flex flex-col items-center gap-4">
+        <Reveal delai={0}>
+<section className="text-center flex flex-col items-center gap-4">
           <span className="bg-dore/15 text-dore text-xs font-bold px-3 py-1 rounded-full">
             Diaspora & services de proximité
           </span>
@@ -100,18 +102,19 @@ export default function Landing() {
           <div className="flex gap-3 mt-2">
             <Link
               to="/inscription"
-              className="bg-vert text-white font-bold px-6 py-3 rounded-2xl"
+              className="bg-vert text-white font-bold px-6 py-3 rounded-2xl btn-press"
             >
               Créer un compte
             </Link>
             <Link
               to="/connexion"
-              className="bg-white border border-bordure text-vert font-bold px-6 py-3 rounded-2xl"
+              className="bg-white border border-bordure text-vert font-bold px-6 py-3 rounded-2xl btn-press"
             >
               J’ai déjà un compte
             </Link>
           </div>
         </section>
+</Reveal>
 
         <Carrousel>
           {SLIDES.map((s) => (
@@ -131,22 +134,25 @@ export default function Landing() {
           ))}
         </Carrousel>
 
-        <section>
+        <Reveal delai={80}>
+<section>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {CHIFFRES.map((c) => (
-              <div key={c.label} className="bg-white rounded-2xl p-4 text-center shadow-sm">
+              <div key={c.label} className="bg-white rounded-2xl p-4 text-center shadow-sm card-hover">
                 <p className="text-2xl font-bold text-vert">{c.valeur}</p>
                 <p className="text-xs text-gray-500 mt-1">{c.label}</p>
               </div>
             ))}
           </div>
         </section>
+</Reveal>
 
-        <section>
+        <Reveal delai={160}>
+<section>
           <h2 className="text-2xl font-bold text-vert text-center mb-6">Que puis-je demander ?</h2>
           <div className="grid grid-cols-2 gap-3">
             {MISSIONS.map((m) => (
-              <div key={m.titre} className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-2">
+              <div key={m.titre} className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-2 card-hover">
                 <Icone nom={m.icon} className="w-7 h-7 text-vert" />
                 <p className="font-bold text-vert">{m.titre}</p>
                 <p className="text-sm text-gray-500">{m.texte}</p>
@@ -154,14 +160,16 @@ export default function Landing() {
             ))}
           </div>
         </section>
+</Reveal>
 
-        <section>
+        <Reveal delai={240}>
+<section>
           <h2 className="text-2xl font-bold text-vert text-center mb-2">Deux façons de rejoindre</h2>
           <p className="text-center text-gray-500 text-sm mb-6">
             Que vous ayez besoin d’une aide ou que vous vouliez en offrir une, il y a une place pour vous.
           </p>
           <div className="grid sm:grid-cols-2 gap-4">
-            <div className="bg-white rounded-3xl p-6 shadow-sm flex flex-col gap-3">
+            <div className="bg-white rounded-3xl p-6 shadow-sm flex flex-col gap-3 card-hover">
               <span className="w-12 h-12 rounded-2xl bg-vert/10 text-vert flex items-center justify-center">
                 <Icone nom="missions" className="w-6 h-6" />
               </span>
@@ -179,7 +187,7 @@ export default function Landing() {
                 Créer un compte client
               </Link>
             </div>
-            <div className="bg-white rounded-3xl p-6 shadow-sm flex flex-col gap-3">
+            <div className="bg-white rounded-3xl p-6 shadow-sm flex flex-col gap-3 card-hover">
               <span className="w-12 h-12 rounded-2xl bg-dore/15 text-dore flex items-center justify-center">
                 <Icone nom="service" className="w-6 h-6" />
               </span>
@@ -199,12 +207,14 @@ export default function Landing() {
             </div>
           </div>
         </section>
+</Reveal>
 
-        <section>
+        <Reveal delai={320}>
+<section>
           <h2 className="text-2xl font-bold text-vert text-center mb-6">Comment ça marche</h2>
           <ol className="flex flex-col gap-3">
             {ETAPES.map((e, i) => (
-              <li key={e.titre} className="bg-white rounded-2xl p-4 shadow-sm flex gap-4 items-start">
+              <li key={e.titre} className="bg-white rounded-2xl p-4 shadow-sm flex gap-4 items-start card-hover">
                 <span className="w-9 h-9 rounded-full bg-vert text-white font-bold flex items-center justify-center shrink-0">
                   {i + 1}
                 </span>
@@ -216,12 +226,14 @@ export default function Landing() {
             ))}
           </ol>
         </section>
+</Reveal>
 
-        <section>
+        <Reveal delai={400}>
+<section>
           <h2 className="text-2xl font-bold text-vert text-center mb-6">La confiance, au centre du dispositif</h2>
           <div className="grid sm:grid-cols-2 gap-3">
             {CONFIANCE.map((c) => (
-              <div key={c.titre} className="bg-white rounded-2xl p-4 shadow-sm flex gap-3 items-start">
+              <div key={c.titre} className="bg-white rounded-2xl p-4 shadow-sm flex gap-3 items-start card-hover">
                 <span className="w-10 h-10 rounded-xl bg-vert/10 text-vert flex items-center justify-center shrink-0">
                   <Icone nom={c.icon} className="w-5 h-5" />
                 </span>
@@ -233,12 +245,14 @@ export default function Landing() {
             ))}
           </div>
         </section>
+</Reveal>
 
-        <section>
+        <Reveal delai={480}>
+<section>
           <h2 className="text-2xl font-bold text-vert text-center mb-6">Ils utilisent Relais Diaspora</h2>
           <div className="flex flex-col gap-3">
             {TEMOIGNAGES.map((t) => (
-              <figure key={t.nom} className="bg-white rounded-2xl p-5 shadow-sm">
+              <figure key={t.nom} className="bg-white rounded-2xl p-5 shadow-sm card-hover">
                 <blockquote className="text-sm text-gray-600">« {t.texte} »</blockquote>
                 <figcaption className="mt-3 text-xs">
                   <span className="font-bold text-vert">{t.nom}</span>
@@ -248,8 +262,10 @@ export default function Landing() {
             ))}
           </div>
         </section>
+</Reveal>
 
-        <section className="bg-vert text-white rounded-3xl p-8 text-center flex flex-col gap-3">
+        <Reveal delai={560}>
+<section className="bg-vert text-white rounded-3xl p-8 text-center flex flex-col gap-3">
           <h2 className="text-2xl font-bold">Prêt à vous lancer ?</h2>
           <p className="text-white/80 text-sm">
             Client diaspora ou intervenant, créez votre compte en 2 minutes.
@@ -269,6 +285,7 @@ export default function Landing() {
             </Link>
           </div>
         </section>
+</Reveal>
       </main>
 
       <footer className="border-t border-bordure py-8">
