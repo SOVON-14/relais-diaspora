@@ -17,7 +17,7 @@ function Connexion() {
     setChargement(true)
     try {
       await login(email, motDePasse)
-      navigate('/')
+      navigate('/app')
     } catch (e) {
       if (e instanceof ErreurApi) {
         setErreur(e.message)

@@ -16,7 +16,7 @@ function VerificationOTP() {
     setChargement(true)
     try {
       await verifierOtp(code)
-      navigate('/')
+      navigate('/app')
     } catch (e) {
       setErreur(e instanceof ErreurApi ? e.message : 'Impossible de joindre le serveur.')
     } finally {

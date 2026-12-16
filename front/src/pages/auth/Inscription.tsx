@@ -53,7 +53,7 @@ function Inscription() {
       })
       // Intervenant : verification OTP d'abord, puis attente de validation admin.
       // Client : compte valide immediatement.
-      navigate(role === 'intervenant' ? '/verification-otp' : '/')
+      navigate(role === 'intervenant' ? '/verification-otp' : '/app')
     } catch (e) {
       setErreur(e instanceof ErreurApi ? e.message : 'Impossible de joindre le serveur.')
     } finally {

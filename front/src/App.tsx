@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Connexion from './pages/auth/Connexion'
 import Inscription from './pages/auth/Inscription'
 import VerificationOTP from './pages/auth/VerificationOTP'
+import Landing from './pages/Landing'
 import Accueil from './pages/Accueil'
 import NouvelleDemande from './pages/demands/Nouvelle'
 import DetailDemande from './pages/demands/Detail'
@@ -25,7 +26,8 @@ function App() {
       <Route path="/inscription" element={<Inscription />} />
       <Route path="/verification-otp" element={<VerificationOTP />} />
 
-      <Route path="/" element={<Accueil />} />
+      <Route path="/" element={<Landing />} />
+      <Route path="/app" element={<Accueil />} />
       <Route path="/demandes/nouvelle" element={<NouvelleDemande />} />
       <Route path="/demandes/:id" element={<DetailDemande />} />
       <Route path="/missions" element={<Missions />} />
@@ -40,7 +42,7 @@ function App() {
       <Route path="/admin/alertes" element={<AdminAlertes />} />
       <Route path="/admin/litiges" element={<AdminLitiges />} />
 
-      <Route path="*" element={<Navigate to="/connexion" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }
