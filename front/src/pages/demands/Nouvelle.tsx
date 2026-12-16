@@ -26,9 +26,7 @@ export default function NouvelleDemande() {
   const [type, setType] = useState<TypeDemande>('service')
   const [titre, setTitre] = useState('')
   const [description, setDescription] = useState('')
-  const [lieu, setLieu] = useState('')
   const [budget, setBudget] = useState('')
-  const [delai, setDelai] = useState('')
   const [dateSouhaitee, setDateSouhaitee] = useState('')
   const [heureSouhaitee, setHeureSouhaitee] = useState('')
   const [categorie, setCategorie] = useState('menage')
@@ -64,17 +62,11 @@ export default function NouvelleDemande() {
         type,
         titre: titre.trim(),
         description: description.trim() || undefined,
-        lieu: lieu.trim() || undefined,
         budget_plafond: budget ? Number(budget) : undefined,
         delai_souhaite:
-          [
-            delai.trim(),
-            dateSouhaitee
-              ? `prévue le ${dateSouhaitee.split('-').reverse().join('/')} ${heureSouhaitee ? `à ${heureSouhaitee}` : ''}`.trim()
-              : '',
-          ]
-            .filter(Boolean)
-            .join(' — ') || undefined,
+          dateSouhaitee
+            ? `prévue le ${dateSouhaitee.split('-').reverse().join('/')} ${heureSouhaitee ? `à ${heureSouhaitee}` : ''}`.trim()
+            : undefined,
         quartier_nom: quartierNom.trim() || undefined,
         details: details(),
         brouillon,
@@ -153,36 +145,14 @@ export default function NouvelleDemande() {
           />
         </label>
 
-        <div className="grid grid-cols-2 gap-3">
-          <label className="flex flex-col gap-1">
-            <span className="text-sm font-semibold">Lieu</span>
-            <input
-              required
-              value={lieu}
-              onChange={(e) => setLieu(e.target.value)}
-              placeholder="Ville, quartier"
-              className="bg-white rounded-xl px-4 py-3 border border-bordure"
-            />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="text-sm font-semibold">Budget max (FCFA)</span>
-            <input
-              type="number"
-              min="0"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              placeholder="ex. 30000"
-              className="bg-white rounded-xl px-4 py-3 border border-bordure"
-            />
-          </label>
-        </div>
-
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-semibold">Délai souhaité</span>
+          <span className="text-sm font-semibold">Budget max (FCFA)</span>
           <input
-            value={delai}
-            onChange={(e) => setDelai(e.target.value)}
-            placeholder="ex. sous 48 h"
+            type="number"
+            min="0"
+            value={budget}
+            onChange={(e) => setBudget(e.target.value)}
+            placeholder="ex. 30000"
             className="bg-white rounded-xl px-4 py-3 border border-bordure"
           />
         </label>
