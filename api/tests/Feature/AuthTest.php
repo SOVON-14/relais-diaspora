@@ -1,9 +1,11 @@
 <?php
 
+use App\Mail\OtpMail;
 use App\Models\Otp;
 use App\Models\User;
 use Database\Seeders\GeoSeeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
@@ -37,6 +39,21 @@ it('cree un intervenant en attente avec OTP', function () {
 
     expect(User::where('email', 'interv@example.com')->value('statut'))->toBe('en_attente');
     expect(Otp::where('objet', 'inscription')->count())->toBe(1);
+});
+
+it('envoie un email avec le code OTP a l\'inscription intervenant', function () {
+    Mail::fake();
+
+    postJson('/api/v1/auth/register', [
+        'pseudonyme' => 'interv_mail',
+        'email' => 'interv_mail@example.com',
+        'password' => 'motdepasse123',
+        'consentement' => true,
+        'role' => 'intervenant',
+    ])->assertCreated();
+
+    Mail::assertSent(OtpMail::class, fn (OtpMail $mail) => $mail->hasTo('interv_mail@example.com')
+        && strlen($mail->code) === 6);
 });
 
 it('refuse une inscription sans consentement', function () {
