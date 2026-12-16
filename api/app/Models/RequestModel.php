@@ -12,7 +12,7 @@ class RequestModel extends Model
     protected $table = 'requests';
 
     protected $fillable = [
-        'client_id', 'type', 'titre', 'description', 'lieu', 'quartier_id',
+        'client_id', 'type', 'titre', 'description', 'lieu', 'quartier_id', 'quartier_nom',
         'budget_plafond', 'delai_souhaite', 'statut', 'details',
     ];
 

@@ -21,7 +21,7 @@ class RequestStoreRequest extends FormRequest
             'titre' => ['required', 'string', 'max:140'],
             'description' => ['required', 'string'],
             'lieu' => ['nullable', 'string', 'max:255'],
-            'quartier_id' => ['nullable', 'exists:quartiers,id'],
+            'quartier_nom' => ['nullable', 'string', 'max:100'],
             'budget_plafond' => ['nullable', 'integer', 'min:1'],
             'delai_souhaite' => ['nullable', 'string', 'max:100'],
             'details' => ['nullable', 'array'],

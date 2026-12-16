@@ -27,9 +27,9 @@ class AuthController extends Controller
             'statut' => ($data['role'] ?? 'client') === 'intervenant' ? 'en_attente' : 'valide',
             'consentement_le' => now(),
             'langue' => $data['langue'] ?? 'fr',
-            'pays_id' => $data['pays_id'] ?? null,
-            'ville_id' => $data['ville_id'] ?? null,
-            'quartier_id' => $data['quartier_id'] ?? null,
+            'pays_nom' => $data['pays_nom'] ?? null,
+            'ville_nom' => $data['ville_nom'] ?? null,
+            'quartier_nom' => $data['quartier_nom'] ?? null,
         ]);
 
         if ($user->role === 'intervenant') {
