@@ -3,35 +3,32 @@ import Icone from '../components/Icone'
 import type { NomIcone } from '../components/Icone'
 import Carrousel from '../components/Carrousel'
 
-const SLIDES: { icon: NomIcone; titre: string; texte: string; degrade: string; flottants: NomIcone[] }[] = [
+const SLIDES: { src: string; alt: string; titre: string; texte: string }[] = [
   {
-    icon: 'course',
-    titre: 'Courses & livraisons',
-    texte: 'Un proche à l’étranger a besoin d’courses ou d’un achat ? Un intervenant s’en charge localement.',
-    degrade: 'from-[#07513F] to-[#0E7A5F]',
-    flottants: ['course', 'envoyer', 'profil'],
+    src: '/images/hero-diaspora.png',
+    alt: 'Un client de la diaspora et sa famille au Togo',
+    titre: 'La diaspora, un pont entre deux mondes',
+    texte: 'Vous êtes loin de vos proches ? Relais Diaspora crée le lien avec des intervenants de confiance sur place.',
   },
   {
-    icon: 'service',
-    titre: 'Services à la personne',
-    texte: 'Ménage, bricolage, informatique, garde d’enfants : des intervenants vérifiés près de chez vous.',
-    degrade: 'from-[#C9A24B] to-[#A87F2F]',
-    flottants: ['service', 'appel', 'etoile'],
+    src: '/images/hero-services.png',
+    alt: 'Des services locaux au Togo',
+    titre: 'Des services locaux, sans distance',
+    texte: 'Courses, ménage, bricolage, surveillance de maison : tout est possible, même à des milliers de kilomètres.',
   },
   {
-    icon: 'maison',
-    titre: 'Maison vide',
-    texte: 'Votre logement est inoccupé ? Faites-le surveiller et entretenir en votre absence.',
-    degrade: 'from-[#1F4E5F] to-[#2E7D8C]',
-    flottants: ['maison', 'cadenas', 'missions'],
+    src: '/images/hero-intervenants.png',
+    alt: 'Des intervenants qui bâtissent avec la diaspora',
+    titre: 'Des intervenants, bâtissons ensemble',
+    texte: 'Rejoignez la plateforme, recevez des missions près de chez vous et soyez payé en toute sécurité.',
   },
-  {
-    icon: 'construction',
-    titre: 'Construction & travaux',
-    texte: 'Petits chantiers et travaux : décrivez le besoin, recevez des offres avec prix et délai.',
-    degrade: 'from-[#3E2E63] to-[#5B4690]',
-    flottants: ['construction', 'litige', 'envoyer'],
-  },
+]
+
+const MISSIONS: { icon: NomIcone; titre: string; texte: string }[] = [
+  { icon: 'course', titre: 'Courses', texte: 'Achats et livraisons pour vos proches.' },
+  { icon: 'service', titre: 'Services', texte: 'Ménage, bricolage, informatique, garde d’enfants.' },
+  { icon: 'maison', titre: 'Maison vide', texte: 'Surveillance et entretien de votre logement.' },
+  { icon: 'construction', titre: 'Construction', texte: 'Petits chantiers et travaux avec devis.' },
 ]
 
 const CHIFFRES: { valeur: string; label: string }[] = [
@@ -43,7 +40,7 @@ const CHIFFRES: { valeur: string; label: string }[] = [
 
 const ETAPES: { titre: string; texte: string }[] = [
   { titre: 'Publiez', texte: 'Décrivez votre besoin en quelques minutes : type, lieu, budget, délai.' },
-  { titre: 'Choisissez une offre', texte: 'Les intervenants intéressés proposent prix et délai. Vous acceptrez celle qui vous convient.' },
+  { titre: 'Choisissez une offre', texte: 'Les intervenants intéressés proposent prix et délai. Vous acceptez celle qui vous convient.' },
   { titre: 'Suivez et payez', texte: 'Chat modéré, appel audio, paiement séquestré jusqu’à votre confirmation de réception.' },
 ]
 
@@ -118,25 +115,17 @@ export default function Landing() {
 
         <Carrousel>
           {SLIDES.map((s) => (
-            <div
-              key={s.titre}
-              className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${s.degrade} text-white p-8 min-h-64 flex flex-col justify-end`}
-            >
-              <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10" aria-hidden="true" />
-              <div className="absolute top-8 right-16 opacity-30" aria-hidden="true">
-                <Icone nom={s.flottants[0]} className="w-10 h-10" />
-              </div>
-              <div className="absolute bottom-20 left-6 opacity-25" aria-hidden="true">
-                <Icone nom={s.flottants[1]} className="w-8 h-8" />
-              </div>
-              <div className="relative flex items-end gap-4">
-                <span className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
-                  <Icone nom={s.icon} className="w-9 h-9" />
-                </span>
-                <div>
-                  <p className="text-xl font-bold">{s.titre}</p>
-                  <p className="text-sm text-white/85 mt-1">{s.texte}</p>
-                </div>
+            <div className="relative overflow-hidden rounded-3xl min-h-72">
+              <img
+                src={s.src}
+                alt={s.alt}
+                className="absolute inset-0 w-full h-full object-cover"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-vert/90 via-vert/30 to-transparent" aria-hidden="true" />
+              <div className="relative flex flex-col justify-end p-6 min-h-72">
+                <p className="text-2xl font-bold text-white">{s.titre}</p>
+                <p className="text-sm text-white/85 mt-1 max-w-md">{s.texte}</p>
               </div>
             </div>
           ))}
@@ -148,6 +137,19 @@ export default function Landing() {
               <div key={c.label} className="bg-white rounded-2xl p-4 text-center shadow-sm">
                 <p className="text-2xl font-bold text-vert">{c.valeur}</p>
                 <p className="text-xs text-gray-500 mt-1">{c.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-bold text-vert text-center mb-6">Que puis-je demander ?</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {MISSIONS.map((m) => (
+              <div key={m.titre} className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-2">
+                <Icone nom={m.icon} className="w-7 h-7 text-vert" />
+                <p className="font-bold text-vert">{m.titre}</p>
+                <p className="text-sm text-gray-500">{m.texte}</p>
               </div>
             ))}
           </div>
