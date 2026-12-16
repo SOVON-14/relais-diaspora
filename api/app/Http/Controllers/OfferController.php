@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\PaymentEntry;
 use App\Models\RequestModel;
 use App\Services\ContactDetector;
+use App\Services\Notificateur;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ use Illuminate\Support\Str;
 
 class OfferController extends Controller
 {
-    public function __construct(private ContactDetector $detecteur) {}
+    public function __construct(private ContactDetector $detecteur, private Notificateur $notifs) {}
 
     public function store(Request $request, RequestModel $demande): JsonResponse
     {
@@ -97,7 +98,16 @@ class OfferController extends Controller
             return response()->json(['message' => $e->getMessage()], 409);
         }
 
-        return response()->json(['offer' => $result[0], 'mission' => $result[1]]);
+        [$offre, $mission] = $result;
+
+        $this->notifs->envoyer(
+            $mission->intervenant,
+            'Votre offre a été acceptée',
+            "Bonne nouvelle : votre offre pour « {$mission->request->titre} » a été acceptée. "
+                .'La mission est créée — vous pouvez la suivre et la démarrer depuis l\'application.'
+        );
+
+        return response()->json(['offer' => $offre, 'mission' => $mission]);
     }
 
     public function withdraw(Request $request, Offer $offer): JsonResponse

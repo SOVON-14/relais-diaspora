@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Mission;
 use App\Models\Payment;
 use App\Models\PaymentEntry;
+use App\Services\Notificateur;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 
 class PaymentController extends Controller
 {
+    public function __construct(private Notificateur $notifs) {}
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -84,6 +87,12 @@ class PaymentController extends Controller
             $this->journaliser($payment, 'deblocage', 'Code de remise verifie par le client');
         });
 
+        $this->notifs->envoyer(
+            $payment->mission->intervenant,
+            'Remise confirmée par le client',
+            'Le client a vérifié votre code de remise. Merci de confirmer le versement depuis l\'application pour clôturer la mission.'
+        );
+
         return response()->json($payment->fresh('entries'));
     }
 
@@ -98,6 +107,15 @@ class PaymentController extends Controller
             $payment->mission->update(['statut' => 'confirmee', 'cloturee_at' => now()]);
             $this->journaliser($payment, 'credit', 'Versement confirme par l\'intervenant');
         });
+
+        $mission = $payment->mission;
+        foreach ([$mission->client, $mission->intervenant] as $participant) {
+            $this->notifs->envoyer(
+                $participant,
+                'Mission clôturée',
+                'La mission est terminée et le versement a été effectué. Vous pouvez laisser un avis depuis l\'application.'
+            );
+        }
 
         return response()->json($payment->fresh('entries'));
     }
@@ -118,6 +136,15 @@ class PaymentController extends Controller
             $mission->update(['statut' => 'litige']);
             $this->journaliser($payment, 'blocage', 'Litige ouvert : '.mb_substr($data['motif'], 0, 200));
         });
+
+        $mission = $payment->mission;
+        foreach ([$mission->client, $mission->intervenant] as $participant) {
+            $this->notifs->envoyer(
+                $participant,
+                'Un litige a été ouvert',
+                'Un litige a été ouvert sur votre mission. Notre équipe d\'arbitrage va examiner le dossier.'
+            );
+        }
 
         return response()->json($payment->fresh('entries'));
     }
@@ -167,6 +194,17 @@ class PaymentController extends Controller
                 'remboursement' => $this->surRemboursement($payment, $data),
             };
         });
+
+        // Notification apres commit : le statut "sequestre" est deja visible.
+        if ($data['event'] === 'fonds_reçus' && $payment->fresh()->statut === 'sequestre') {
+            $mission = $payment->mission;
+            $this->notifs->envoyer(
+                $mission->intervenant,
+                'Fonds séquestrés',
+                "Le paiement de la mission #{$mission->id} est séquestré. "
+                    .'Il sera versé après la confirmation de remise par le client.'
+            );
+        }
 
         return response()->json(['message' => 'evenement traite']);
     }

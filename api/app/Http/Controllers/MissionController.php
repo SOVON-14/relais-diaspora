@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Mission;
 use App\Models\MissionStep;
 use App\Services\ContactDetector;
+use App\Services\Notificateur;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class MissionController extends Controller
 {
-    public function __construct(private ContactDetector $detecteur) {}
+    public function __construct(private ContactDetector $detecteur, private Notificateur $notifs) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -74,7 +75,8 @@ class MissionController extends Controller
         }
 
         // Une etape "depart" demarre la mission.
-        if ($data['type'] === 'depart' && $mission->statut === 'attribuee') {
+        $demarrage = $data['type'] === 'depart' && $mission->statut === 'attribuee';
+        if ($demarrage) {
             $mission->update(['statut' => 'en_cours']);
         }
 
@@ -83,6 +85,15 @@ class MissionController extends Controller
             'auteur_id' => $user->id,
             'chemin_photo' => $chemin,
         ]);
+
+        if ($demarrage) {
+            $this->notifs->envoyer(
+                $mission->client,
+                'Votre mission a démarré',
+                "L'intervenant a quitté pour votre mission #{$mission->id}. "
+                    .'Vous pouvez suivre son avancement en temps réel dans le chat et la frise.'
+            );
+        }
 
         return response()->json($step, 201);
     }
