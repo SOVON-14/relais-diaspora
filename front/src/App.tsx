@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Connexion from './pages/auth/Connexion'
 import Inscription from './pages/auth/Inscription'
@@ -14,7 +15,8 @@ import Admin from './pages/admin/Admin'
 import AdminComptes from './pages/admin/AdminComptes'
 import AdminAlertes from './pages/admin/AdminAlertes'
 import AdminLitiges from './pages/admin/AdminLitiges'
-import Appel from './pages/calls/Appel'
+// livekit-client est lourd : chargé uniquement quand on ouvre un appel.
+const Appel = lazy(() => import('./pages/calls/Appel'))
 
 function App() {
   return (
@@ -30,7 +32,7 @@ function App() {
       <Route path="/missions/:id" element={<DetailMission />} />
       <Route path="/missions/:id/chat" element={<Conversation />} />
       <Route path="/missions/:id/paiement" element={<Paiement />} />
-      <Route path="/missions/:id/appel" element={<Appel />} />
+      <Route path="/missions/:id/appel" element={<Suspense fallback={null}><Appel /></Suspense>} />
       <Route path="/profil" element={<Profil />} />
 
       <Route path="/admin" element={<Admin />} />

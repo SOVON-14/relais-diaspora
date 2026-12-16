@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import Layout from '../../components/Layout'
+import Icone from '../../components/Icone'
 import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { chargerMessages, envoyerMessage } from '../../api/messages'
 import type { Message } from '../../api/messages'
@@ -92,7 +93,7 @@ export default function Conversation() {
               {m.flag_contact ? (
                 <span>
                   <span aria-hidden="true">*** *** ***</span>
-                  <span className="block text-[10px] opacity-80">⚠ Coordonnée masquée</span>
+                  <span className="inline-flex items-center gap-1 text-[10px] opacity-80"><Icone nom="alerte" className="w-3 h-3" /> Coordonnée masquée</span>
                 </span>
               ) : (
                 m.contenu_affiche || m.contenu
@@ -115,8 +116,8 @@ export default function Conversation() {
           placeholder="Votre message…"
           className="flex-1 bg-white rounded-xl px-4 py-3 border border-bordure"
         />
-        <button type="submit" className="bg-vert text-white font-bold px-5 rounded-xl">
-          ➤
+        <button type="submit" aria-label="Envoyer" className="bg-vert text-white font-bold px-4 rounded-xl inline-flex items-center">
+          <Icone nom="envoyer" className="w-5 h-5" />
         </button>
       </form>
     </Layout>

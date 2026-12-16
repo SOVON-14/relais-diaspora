@@ -59,7 +59,7 @@ export default function Accueil() {
     <Layout>
       <div>
         <h1 className="text-xl font-bold text-vert">
-          Bonjour {utilisateur?.pseudonyme} 👋
+          Bonjour {utilisateur?.pseudonyme}
         </h1>
         {missionsActives.length > 0 && (
           <p className="text-sm text-gray-500">

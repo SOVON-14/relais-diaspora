@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import { Badge, BadgeType } from '../../components/ui/Badge'
+import Icone from '../../components/Icone'
 import { fmtMontant, tempsRelatif } from '../../lib/format'
 import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { chargerDemande } from '../../api/demandes'
@@ -195,7 +196,7 @@ export default function DetailDemande() {
       {erreur && <p className="text-sm text-red-600">{erreur}</p>}
 
       <p className="text-xs text-gray-400 text-center">
-        🔒 Les coordonnées ne sont jamais échangées — le chat est modéré automatiquement.
+        <Icone nom="cadenas" className="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" /> Les coordonnées ne sont jamais échangées — le chat est modéré automatiquement.
       </p>
     </Layout>
   )
