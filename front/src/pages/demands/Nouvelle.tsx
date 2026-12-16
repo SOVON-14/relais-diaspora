@@ -70,7 +70,7 @@ export default function NouvelleDemande() {
       }
       const demande: Demande = await creerDemande(donnees)
       if (brouillon) {
-        navigate('/')
+        navigate('/app')
       } else {
         navigate(`/demandes/${demande.id}`)
       }
@@ -88,7 +88,7 @@ export default function NouvelleDemande() {
 
   // Seul le role client peut publier une demande (regle backend : 403 sinon).
   if (utilisateur && utilisateur.role !== 'client') {
-    return <Navigate to="/" replace />
+    return <Navigate to="/app" replace />
   }
 
   return (

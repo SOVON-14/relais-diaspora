@@ -10,7 +10,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     return <div className="min-h-screen bg-beige flex items-center justify-center text-vert">Chargement…</div>
   }
   if (!utilisateur || !['responsable', 'admin'].includes(utilisateur.role)) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/app" replace />
   }
   return <Layout>{children}</Layout>
 }

@@ -5,7 +5,7 @@ import Icone from './Icone'
 import type { NomIcone } from './Icone'
 
 const LIENS: { vers: string; label: string; icone: NomIcone; roles?: string[] }[] = [
-  { vers: '/', label: 'Accueil', icone: 'accueil' },
+  { vers: '/app', label: 'Accueil', icone: 'accueil' },
   { vers: '/missions', label: 'Missions', icone: 'missions' },
   { vers: '/demandes/nouvelle', label: 'Publier', icone: 'publier', roles: ['client'] },
   { vers: '/profil', label: 'Profil', icone: 'profil' },
@@ -39,7 +39,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <NavLink
               key={l.vers}
               to={l.vers}
-              end={l.vers === '/'}
+              end={l.vers === '/app'}
               className={({ isActive }) =>
                 `flex flex-col items-center text-xs px-3 py-1 rounded-lg ${
                   isActive ? 'text-vert font-bold' : 'text-gray-500'
