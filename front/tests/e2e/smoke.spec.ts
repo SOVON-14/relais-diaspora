@@ -26,8 +26,8 @@ test.describe('Guard auth', () => {
     await expect(page).toHaveURL(/\/connexion$/)
   })
 
-  test('une route inconnue redirige vers /connexion', async ({ page }) => {
+  test('une route inconnue redirige vers la landing', async ({ page }) => {
     await page.goto('/nimportequoi')
-    await expect(page).toHaveURL(/\/connexion$/)
+    await expect(page).toHaveURL(/\/$/)
   })
 })
