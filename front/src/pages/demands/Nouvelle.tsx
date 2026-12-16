@@ -6,6 +6,7 @@ import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { ErreurApi } from '../../api/client'
 import { creerDemande } from '../../api/demandes'
 import type { TypeDemande, DetailsDemande, Demande } from '../../api/demandes'
+import Reveal from '../../components/Reveal'
 import Icone from '../../components/Icone'
 import type { NomIcone } from '../../components/Icone'
 import { PAYS_VILLES } from '../../data/geo'
@@ -95,6 +96,7 @@ export default function NouvelleDemande() {
     <Layout>
       <h1 className="text-xl font-bold text-vert">Nouvelle demande</h1>
 
+      <Reveal>
       <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Type de demande">
         {TYPES.map((t) => (
           <button
@@ -112,7 +114,9 @@ export default function NouvelleDemande() {
           </button>
         ))}
       </div>
+      </Reveal>
 
+      <Reveal>
       <form onSubmit={soumettre} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1">
           <span className="text-sm font-semibold">Titre</span>
@@ -237,12 +241,13 @@ export default function NouvelleDemande() {
           <button
             type="submit"
             disabled={chargement}
-            className="flex-[2] bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50"
+            className="flex-[2] bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50 btn-press"
           >
             {chargement ? 'Publication…' : 'Publier'}
           </button>
         </div>
       </form>
+      </Reveal>
     </Layout>
   )
 }

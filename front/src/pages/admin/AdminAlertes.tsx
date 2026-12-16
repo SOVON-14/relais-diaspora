@@ -42,7 +42,7 @@ export default function AdminAlertes() {
       </p>
 
       {metriques && (
-        <div className="bg-white rounded-2xl p-4 shadow-sm text-sm flex flex-col gap-1">
+        <div className="bg-white rounded-2xl p-4 shadow-sm card-hover text-sm flex flex-col gap-1">
           <p className="font-semibold text-vert">Performance du détecteur</p>
           <p>Rappel : {metriques.rappel != null ? `${Math.round(metriques.rappel * 100)} %` : '—'} · Précision : {metriques.precision != null ? `${Math.round(metriques.precision * 100)} %` : '—'}</p>
           <p className="text-gray-400">Corpus : {metriques.corpus_size} messages</p>
@@ -56,7 +56,7 @@ export default function AdminAlertes() {
 
       <div className="flex flex-col gap-3">
         {alertes.map((a) => (
-          <div key={a.id} className="bg-white rounded-2xl p-4 shadow-sm">
+          <div key={a.id} className="bg-white rounded-2xl p-4 shadow-sm card-hover">
             <div className="flex items-center gap-2">
               <span className="font-semibold">Alerte #{a.id}</span>
               <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full">{a.type}</span>
@@ -76,7 +76,7 @@ export default function AdminAlertes() {
               <button
                 onClick={() => traiter(a, 'ignoree')}
                 disabled={action === a.id}
-                className="flex-1 bg-vert text-white rounded-xl py-2 text-sm font-bold disabled:opacity-50"
+                className="flex-1 bg-vert text-white rounded-xl py-2 text-sm font-bold disabled:opacity-50 btn-press"
               >
                 Ignorer
               </button>

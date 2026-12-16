@@ -35,7 +35,7 @@ export default function Admin() {
       <div className="grid grid-cols-2 gap-3">
         {kpis.map((k) => {
           const contenu = (
-            <div className="bg-white rounded-2xl p-4 shadow-sm text-center">
+            <div className="bg-white rounded-2xl p-4 shadow-sm card-hover text-center">
               <div className={`text-2xl font-bold ${k.couleur}`}>{k.valeur ?? '…'}</div>
               <div className="text-xs text-gray-500 mt-1">{k.label}</div>
             </div>
@@ -53,7 +53,7 @@ export default function Admin() {
           <Link
             key={l.vers}
             to={l.vers}
-            className="bg-white rounded-2xl p-4 shadow-sm flex justify-between items-center font-semibold text-vert"
+            className="bg-white rounded-2xl p-4 shadow-sm card-hover flex justify-between items-center font-semibold text-vert"
           >
             {l.label}
             <span aria-hidden="true">›</span>

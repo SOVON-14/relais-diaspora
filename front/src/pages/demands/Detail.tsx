@@ -10,6 +10,7 @@ import { chargerDemande } from '../../api/demandes'
 import type { Demande, Offre } from '../../api/demandes'
 import { accepterOffre, proposerOffre, retirerOffre } from '../../api/offres'
 import { ErreurApi } from '../../api/client'
+import Reveal from '../../components/Reveal'
 
 export default function DetailDemande() {
   const { id } = useParams()
@@ -92,7 +93,7 @@ export default function DetailDemande() {
 
   return (
     <Layout>
-      <article className="bg-white rounded-2xl p-4 shadow-sm">
+      <article className="bg-white rounded-2xl p-4 shadow-sm card-hover">
         <div className="flex gap-2 mb-2">
           <BadgeType type={demande.type} />
           <Badge type="demande" valeur={demande.statut} />
@@ -110,14 +111,15 @@ export default function DetailDemande() {
         </dl>
       </article>
 
-      <section>
+      <Reveal delai={0}>
+<section>
         <h2 className="font-bold text-vert mb-2">Offres ({offres.length})</h2>
         {offres.length === 0 && (
           <p className="text-sm text-gray-400 bg-white rounded-2xl p-4">Aucune offre pour le moment.</p>
         )}
         <div className="flex flex-col gap-3">
           {offres.map((o) => (
-            <div key={o.id} className="bg-white rounded-2xl p-4 shadow-sm">
+            <div key={o.id} className="bg-white rounded-2xl p-4 shadow-sm card-hover">
               <div className="flex items-center justify-between">
                 <p className="font-semibold">{o.intervenant?.pseudonyme ?? 'Intervenant'}</p>
                 <Badge type="demande" valeur={o.statut === 'acceptee' ? 'confirmee' : o.statut === 'proposee' ? 'publiee' : 'annulee'} />
@@ -129,7 +131,7 @@ export default function DetailDemande() {
                 {estClient && o.statut === 'proposee' && (
                   <button
                     onClick={() => accepter(o)}
-                    className="w-full bg-vert text-white rounded-xl py-2 text-sm font-bold"
+                    className="w-full bg-vert text-white rounded-xl py-2 text-sm font-bold btn-press"
                   >
                     Accepter cette offre
                   </button>
@@ -147,9 +149,10 @@ export default function DetailDemande() {
           ))}
         </div>
       </section>
+</Reveal>
 
       {peutProposer && (
-        <form onSubmit={proposer} className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+        <form onSubmit={proposer} className="bg-white rounded-2xl p-4 shadow-sm card-hover flex flex-col gap-3">
           <h2 className="font-bold text-vert">Faire une offre</h2>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
@@ -180,7 +183,7 @@ export default function DetailDemande() {
           </label>
           <button
             type="submit" disabled={envoi}
-            className="bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50"
+            className="bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50 btn-press"
           >
             {envoi ? 'Envoi…' : "Envoyer l'offre"}
           </button>

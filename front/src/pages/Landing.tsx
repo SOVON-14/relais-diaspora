@@ -52,18 +52,6 @@ const CONFIANCE: { icon: NomIcone; titre: string; texte: string }[] = [
   { icon: 'profil', titre: 'Intervenants vérifiés', texte: 'Pièces justificatives contrôlées par un responsable avant activation du compte.' },
 ]
 
-const TEMOIGNAGES: { nom: string; role: string; texte: string }[] = [
-  {
-    nom: 'Afi',
-    role: 'Cliente diaspora — Lomé',
-    texte: 'Je suis à Paris, ma mère est à Lomé. J’ai fait vérifier son toit et faire ses courses sans me déplacer. Le chat protégé me rassure.',
-  },
-  {
-    nom: 'Kossi',
-    role: 'Intervenant — Cotonou',
-    texte: 'Les missions sont claires, le paiement est garanti par la plateforme. Je sais exactement ce que j’ai à faire et quand je suis payé.',
-  },
-]
 
 export default function Landing() {
   return (
@@ -182,7 +170,7 @@ export default function Landing() {
               </ul>
               <Link
                 to="/inscription"
-                className="mt-auto bg-vert text-white text-center font-bold py-2.5 rounded-xl"
+                className="mt-auto bg-vert text-white text-center font-bold py-2.5 rounded-xl btn-press"
               >
                 Créer un compte client
               </Link>
@@ -247,22 +235,7 @@ export default function Landing() {
         </section>
 </Reveal>
 
-        <Reveal delai={480}>
-<section>
-          <h2 className="text-2xl font-bold text-vert text-center mb-6">Ils utilisent Relais Diaspora</h2>
-          <div className="flex flex-col gap-3">
-            {TEMOIGNAGES.map((t) => (
-              <figure key={t.nom} className="bg-white rounded-2xl p-5 shadow-sm card-hover">
-                <blockquote className="text-sm text-gray-600">« {t.texte} »</blockquote>
-                <figcaption className="mt-3 text-xs">
-                  <span className="font-bold text-vert">{t.nom}</span>
-                  <span className="text-gray-400"> — {t.role}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-</Reveal>
+        
 
         <Reveal delai={560}>
 <section className="bg-vert text-white rounded-3xl p-8 text-center flex flex-col gap-3">

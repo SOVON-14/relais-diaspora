@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { login } from '../../api/auth'
 import { ErreurApi } from '../../api/client'
+import Reveal from '../../components/Reveal'
 
 function Connexion() {
   const [email, setEmail] = useState('')
@@ -32,6 +33,7 @@ function Connexion() {
   return (
     <div className="min-h-screen bg-beige flex items-center justify-center px-4">
       <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-sm">
+        <Reveal>
         <h1 className="text-2xl font-bold text-vert mb-2">
           Bienvenue sur Relais Diaspora
         </h1>
@@ -78,7 +80,7 @@ function Connexion() {
           <button
             type="submit"
             disabled={chargement}
-            className="w-full bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-60"
+            className="w-full bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-60 btn-press"
           >
             {chargement ? 'Connexion…' : 'Se connecter'}
           </button>
@@ -90,6 +92,7 @@ function Connexion() {
             Créer un compte
           </Link>
         </p>
+      </Reveal>
       </div>
     </div>
   )

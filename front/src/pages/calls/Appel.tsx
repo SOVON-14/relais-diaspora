@@ -96,7 +96,7 @@ export default function Appel() {
       </div>
 
       {statut === 'idle' && (
-        <button onClick={rejoindre} className="bg-vert text-white font-bold py-3 rounded-2xl w-full">
+        <button onClick={rejoindre} className="bg-vert text-white font-bold py-3 rounded-2xl w-full btn-press">
           Rejoindre l'appel
         </button>
       )}

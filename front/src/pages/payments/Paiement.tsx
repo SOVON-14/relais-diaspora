@@ -8,6 +8,7 @@ import { chargerMission } from '../../api/missions'
 import type { DetailMission } from '../../api/missions'
 import { confirmerReception, confirmerVersement, ouvrirLitige } from '../../api/paiements'
 import { ErreurApi } from '../../api/client'
+import Reveal from '../../components/Reveal'
 
 export default function Paiement() {
   const { id } = useParams()
@@ -87,7 +88,8 @@ export default function Paiement() {
     <Layout>
       <h1 className="text-xl font-bold text-vert">Paiement</h1>
 
-      <section className="bg-white rounded-2xl p-4 shadow-sm">
+      <Reveal delai={0}>
+<section className="bg-white rounded-2xl p-4 shadow-sm card-hover">
         <div className="flex justify-between text-sm mb-1">
           <span className="text-gray-500">Mission</span>
           <span className="font-semibold">{mission.request?.titre ?? '—'}</span>
@@ -101,8 +103,10 @@ export default function Paiement() {
           <Badge type="paiement" valeur={payment.statut} />
         </div>
       </section>
+</Reveal>
 
-      <section className="bg-white rounded-2xl p-4 shadow-sm text-sm flex flex-col gap-2">
+      <Reveal delai={80}>
+<section className="bg-white rounded-2xl p-4 shadow-sm card-hover text-sm flex flex-col gap-2">
         <h2 className="font-bold text-vert">Déroulement</h2>
         <p>1. Le client paie — les fonds sont <strong>séquestrés</strong>.</p>
         <p>2. L'intervenant travaille — chaque étape est tracée.</p>
@@ -110,11 +114,12 @@ export default function Paiement() {
         <p>4. Double confirmation — réception client puis versement.</p>
         <p>5. Clôture — versement finalisé.</p>
       </section>
+</Reveal>
 
       {estClient && payment.statut === 'sequestre' && (
         <form
           onSubmit={(e) => { e.preventDefault(); confirmer() }}
-          className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-3"
+          className="bg-white rounded-2xl p-4 shadow-sm card-hover flex flex-col gap-3"
         >
           <h2 className="font-bold text-vert">Confirmer la remise</h2>
           <p className="text-sm text-gray-500">
@@ -127,7 +132,7 @@ export default function Paiement() {
             placeholder="••••••"
             className="bg-beige rounded-xl px-3 py-3 border border-bordure text-center text-lg tracking-[0.5em]"
           />
-          <button type="submit" disabled={envoi || code.length !== 6} className="bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={envoi || code.length !== 6} className="bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50 btn-press">
             Confirmer la réception
           </button>
         </form>
@@ -136,7 +141,7 @@ export default function Paiement() {
       {estIntervenant && payment.statut === 'attente_confirmation' && (
         <button
           onClick={verser} disabled={envoi}
-          className="bg-vert text-white font-bold py-3 rounded-2xl disabled:opacity-50"
+          className="bg-vert text-white font-bold py-3 rounded-2xl disabled:opacity-50 btn-press"
         >
           Confirmer le versement
         </button>
@@ -152,7 +157,7 @@ export default function Paiement() {
       )}
 
       {ouvertLitige && (
-        <div className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+        <div className="bg-white rounded-2xl p-4 shadow-sm card-hover flex flex-col gap-3">
           <h2 className="font-bold text-red-600">Motif du litige</h2>
           <textarea
             rows={4} value={motif}

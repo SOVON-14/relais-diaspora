@@ -8,6 +8,7 @@ import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { chargerMission, ajouterEtape, deposerCodeRemise, deposerAvis } from '../../api/missions'
 import type { DetailMission, TypeEtape } from '../../api/missions'
 import { ErreurApi } from '../../api/client'
+import Reveal from '../../components/Reveal'
 
 const TYPES_ETAPE: { valeur: TypeEtape; label: string }[] = [
   { valeur: 'depart', label: 'Départ' },
@@ -105,7 +106,7 @@ export default function DetailMission() {
 
   return (
     <Layout>
-      <div className="bg-white rounded-2xl p-4 shadow-sm">
+      <div className="bg-white rounded-2xl p-4 shadow-sm card-hover">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="font-bold text-vert">{mission.request?.titre ?? 'Mission'}</h1>
@@ -123,7 +124,8 @@ export default function DetailMission() {
         </div>
       </div>
 
-      <section className="bg-white rounded-2xl p-4 shadow-sm">
+      <Reveal delai={0}>
+<section className="bg-white rounded-2xl p-4 shadow-sm card-hover">
         <h2 className="font-bold text-vert mb-3">Frise des événements</h2>
         {steps.length === 0 && <p className="text-sm text-gray-400">Aucune étape pour l’instant.</p>}
         <ol className="flex flex-col gap-3">
@@ -139,9 +141,11 @@ export default function DetailMission() {
           ))}
         </ol>
       </section>
+</Reveal>
 
       {payment && (
-        <section className="bg-white rounded-2xl p-4 shadow-sm">
+        <Reveal delai={80}>
+<section className="bg-white rounded-2xl p-4 shadow-sm card-hover">
           <h2 className="font-bold text-vert mb-2">Paiement</h2>
           <div className="flex justify-between text-sm">
             <span className="text-gray-500">Montant</span>
@@ -154,16 +158,17 @@ export default function DetailMission() {
           {estClient && payment.statut === 'sequestre' && (
             <Link
               to={`/missions/${mission.id}/paiement`}
-              className="block text-center mt-3 bg-vert text-white rounded-xl py-2 text-sm font-bold"
+              className="block text-center mt-3 bg-vert text-white rounded-xl py-2 text-sm font-bold btn-press"
             >
               Confirmer la remise
             </Link>
           )}
         </section>
+</Reveal>
       )}
 
       {estIntervenant && ['en_cours', 'livree'].includes(mission.statut) && (
-        <form onSubmit={ajouterStep} className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+        <form onSubmit={ajouterStep} className="bg-white rounded-2xl p-4 shadow-sm card-hover flex flex-col gap-3">
           <h2 className="font-bold text-vert">Ajouter une étape</h2>
           <select
             value={typeEtape}
@@ -185,14 +190,14 @@ export default function DetailMission() {
             onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
             className="text-sm"
           />
-          <button type="submit" disabled={envoi} className="bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={envoi} className="bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50 btn-press">
             {envoi ? 'Envoi…' : 'Enregistrer'}
           </button>
         </form>
       )}
 
       {estIntervenant && mission.statut === 'en_cours' && (
-        <form onSubmit={deposerRemise} className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+        <form onSubmit={deposerRemise} className="bg-white rounded-2xl p-4 shadow-sm card-hover flex flex-col gap-3">
           <h2 className="font-bold text-vert">Code de remise</h2>
           <p className="text-sm text-gray-500">
             Déposez le code à 6 chiffres que le client vous communiquera à la fin de la mission.
@@ -204,14 +209,14 @@ export default function DetailMission() {
             placeholder="••••••"
             className="bg-beige rounded-xl px-3 py-3 border border-bordure text-center text-lg tracking-[0.5em]"
           />
-          <button type="submit" disabled={envoi} className="bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={envoi} className="bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50 btn-press">
             Déposer le code
           </button>
         </form>
       )}
 
       {estClient && !review && mission.statut === 'confirmee' && (
-        <form onSubmit={envoyerAvis} className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+        <form onSubmit={envoyerAvis} className="bg-white rounded-2xl p-4 shadow-sm card-hover flex flex-col gap-3">
           <h2 className="font-bold text-vert">Votre avis</h2>
           <div className="flex gap-1 text-2xl" role="radiogroup" aria-label="Note">
             {[1, 2, 3, 4, 5].map((n) => (
@@ -231,14 +236,15 @@ export default function DetailMission() {
             placeholder="Partagez votre expérience…"
             className="bg-beige rounded-xl px-3 py-2 border border-bordure"
           />
-          <button type="submit" disabled={envoi} className="bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={envoi} className="bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50 btn-press">
             Envoyer l'avis
           </button>
         </form>
       )}
 
       {review && (
-        <section className="bg-white rounded-2xl p-4 shadow-sm">
+        <Reveal delai={160}>
+<section className="bg-white rounded-2xl p-4 shadow-sm card-hover">
           <h2 className="font-bold text-vert mb-1">Avis déposé</h2>
           <div className="flex gap-0.5 text-dore text-lg" aria-label={`Note : ${review.note} sur 5`}>
             {[1, 2, 3, 4, 5].map((n) => (
@@ -247,6 +253,7 @@ export default function DetailMission() {
           </div>
           {review.commentaire && <p className="text-sm">{review.commentaire}</p>}
         </section>
+</Reveal>
       )}
 
       {erreur && <p className="text-sm text-red-600">{erreur}</p>}
