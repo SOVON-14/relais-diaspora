@@ -18,7 +18,7 @@ export function clientEcho(): Echo<'reverb'> | null {
   if (echo || !CLE) return echo
 
   const hote = import.meta.env.VITE_REVERB_HOST ?? location.hostname
-  const port = Number(import.meta.env.VITE_REVERB_PORT ?? location.port ?? 8080)
+  const port = Number(import.meta.env.VITE_REVERB_PORT ?? 8080)
 
   echo = new Echo<'reverb'>({
     broadcaster: 'reverb',
