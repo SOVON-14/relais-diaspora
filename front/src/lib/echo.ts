@@ -9,7 +9,7 @@ declare global {
 }
 window.Pusher = Pusher
 
-const CLE = import.meta.env.VITE_REVERB_KEY ?? import.meta.env.VITE_REVERB_APP_KEY
+const CLE = import.meta.env.VITE_REVERB_KEY || import.meta.env.VITE_REVERB_APP_KEY
 const HOTES_REVERB = ['reverb', 'localhost', '127.0.0.1']
 
 let echo: Echo<'reverb'> | null = null
@@ -17,7 +17,7 @@ let echo: Echo<'reverb'> | null = null
 export function clientEcho(): Echo<'reverb'> | null {
   if (echo || !CLE) return echo
 
-  const hote = import.meta.env.VITE_REVERB_HOST ?? location.hostname
+  const hote = import.meta.env.VITE_REVERB_HOST || location.hostname
   const https = location.protocol === 'https:'
   const port = Number(import.meta.env.VITE_REVERB_PORT ?? (https ? 443 : 8080))
 
