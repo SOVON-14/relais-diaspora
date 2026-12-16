@@ -116,6 +116,11 @@ it('verifie un OTP inscription avec le token du user', function () {
     expect(Otp::first()->consomme_le)->not->toBeNull();
 });
 
+it('renvoie 401 (pas 500) sans Accept json sur une route protegee', function () {
+    // Regression : API-only sans page login -> le handler tentait route('login').
+    $this->get('/api/v1/auth/me')->assertUnauthorized();
+});
+
 it('exige une authentification pour verifier un OTP', function () {
     postJson('/api/v1/auth/otp/verify', ['code' => '123456'])->assertUnauthorized();
 });
