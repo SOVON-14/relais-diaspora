@@ -49,7 +49,7 @@ export default function AdminComptes() {
 
       <div className="flex flex-col gap-3">
         {comptes.map((u) => (
-          <div key={u.id} className="bg-white rounded-2xl p-4 shadow-sm">
+          <div key={u.id} className="bg-white rounded-2xl p-4 shadow-sm card-hover">
             <div className="flex items-center gap-3">
               <span className="h-10 w-10 rounded-full bg-vert/10 text-vert flex items-center justify-center font-bold" aria-hidden="true">
                 {u.pseudonyme.charAt(0).toUpperCase()}
@@ -63,7 +63,7 @@ export default function AdminComptes() {
               <button
                 onClick={() => decider(u, 'valide')}
                 disabled={action === u.id}
-                className="flex-1 bg-vert text-white rounded-xl py-2 text-sm font-bold disabled:opacity-50"
+                className="flex-1 bg-vert text-white rounded-xl py-2 text-sm font-bold disabled:opacity-50 btn-press"
               >
                 Valider
               </button>

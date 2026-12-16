@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { verifierOtp } from '../../api/auth'
 import { ErreurApi } from '../../api/client'
+import Reveal from '../../components/Reveal'
 
 function VerificationOTP() {
   const [code, setCode] = useState('')
@@ -27,6 +28,7 @@ function VerificationOTP() {
   return (
     <div className="min-h-screen bg-beige flex items-center justify-center px-4">
       <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-sm">
+        <Reveal>
 
         <h1 className="text-2xl font-bold text-vert mb-2">
           Vérification de votre compte
@@ -63,12 +65,13 @@ function VerificationOTP() {
           <button
             type="submit"
             disabled={chargement || code.length !== 6}
-            className="w-full bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-60"
+            className="w-full bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-60 btn-press"
           >
             {chargement ? 'Vérification…' : 'Vérifier mon code'}
           </button>
 
         </form>
+      </Reveal>
       </div>
     </div>
   )

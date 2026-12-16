@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Layout from '../../components/Layout'
+import Reveal from '../../components/Reveal'
 import { Badge } from '../../components/ui/Badge'
 import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { chargerMissions } from '../../api/missions'
@@ -30,6 +31,7 @@ export default function Missions() {
         </p>
       )}
 
+      <Reveal>
       <div className="flex flex-col gap-3">
         {missions.map((m) => {
           const autre = m.intervenant_id === utilisateur?.id ? m.client : m.intervenant
@@ -37,7 +39,7 @@ export default function Missions() {
             <Link
               key={m.id}
               to={`/missions/${m.id}`}
-              className="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between"
+              className="bg-white rounded-2xl p-4 shadow-sm card-hover flex items-center justify-between"
             >
               <div>
                 <p className="font-semibold">{m.request?.titre ?? 'Mission'}</p>
@@ -48,6 +50,7 @@ export default function Missions() {
           )
         })}
       </div>
+      </Reveal>
     </Layout>
   )
 }

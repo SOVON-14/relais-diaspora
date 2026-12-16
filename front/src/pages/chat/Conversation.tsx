@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import Layout from '../../components/Layout'
+import Reveal from '../../components/Reveal'
 import Icone from '../../components/Icone'
 import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { chargerMessages, envoyerMessage } from '../../api/messages'
@@ -75,6 +76,7 @@ export default function Conversation() {
     <Layout>
       <h1 className="text-lg font-bold text-vert truncate">{titre}</h1>
 
+      <Reveal>
       <div className="bg-white rounded-2xl p-4 shadow-sm min-h-[50vh] flex flex-col gap-2">
         {messages.length === 0 && (
           <p className="text-sm text-gray-400 text-center mt-8">
@@ -86,7 +88,7 @@ export default function Conversation() {
           return (
             <div
               key={m.id}
-              className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
+              className={`msg-in max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
                 moi ? 'self-end bg-vert text-white' : 'self-start bg-beige'
               } ${m.flag_contact ? 'opacity-70' : ''}`}
             >
@@ -106,6 +108,7 @@ export default function Conversation() {
         })}
         <div ref={finRef} />
       </div>
+      </Reveal>
 
       {erreur && <p className="text-sm text-red-600">{erreur}</p>}
 

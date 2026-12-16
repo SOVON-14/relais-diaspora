@@ -8,6 +8,7 @@ import { logout } from '../../api/auth'
 import { chargerDocuments, envoyerDocument } from '../../api/documents'
 import type { Document } from '../../api/documents'
 import { ErreurApi } from '../../api/client'
+import Reveal from '../../components/Reveal'
 
 const TYPES_DOC = [
   { valeur: 'cni', label: 'Pièce d’identité (CNI)' },
@@ -55,7 +56,8 @@ export default function Profil() {
     <Layout>
       <h1 className="text-xl font-bold text-vert">Profil</h1>
 
-      <section className="bg-white rounded-2xl p-4 shadow-sm">
+      <Reveal delai={0}>
+<section className="bg-white rounded-2xl p-4 shadow-sm card-hover">
         <div className="flex items-center gap-3">
           <span className="h-12 w-12 rounded-full bg-vert text-white flex items-center justify-center text-xl font-bold" aria-hidden="true">
             {utilisateur?.pseudonyme?.charAt(0).toUpperCase()}
@@ -68,9 +70,11 @@ export default function Profil() {
           </div>
         </div>
       </section>
+</Reveal>
 
       {utilisateur?.role === 'intervenant' && (
-        <section className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+        <Reveal delai={80}>
+<section className="bg-white rounded-2xl p-4 shadow-sm card-hover flex flex-col gap-3">
           <h2 className="font-bold text-vert">Mes documents</h2>
           {documents.length > 0 && (
             <ul className="text-sm flex flex-col gap-1">
@@ -92,10 +96,11 @@ export default function Profil() {
           <input type="file" accept="image/jpeg,image/png,application/pdf" onChange={televerser} disabled={envoi} />
           {envoi && <p className="text-sm text-gray-500">Envoi…</p>}
         </section>
+</Reveal>
       )}
 
       {['responsable', 'admin'].includes(utilisateur?.role ?? '') && (
-        <Link to="/admin" className="block bg-vert text-white text-center font-bold py-3 rounded-2xl">
+        <Link to="/admin" className="block bg-vert text-white text-center font-bold py-3 rounded-2xl btn-press">
           <span className="inline-flex items-center justify-center gap-2"><Icone nom="reglages" className="w-4 h-4" /> Back-office</span>
         </Link>
       )}

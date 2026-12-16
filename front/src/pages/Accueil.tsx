@@ -81,7 +81,7 @@ export default function Accueil() {
       {utilisateur?.role === 'client' && (
         <Link
           to="/demandes/nouvelle"
-          className="block text-center bg-vert text-white font-bold py-3 rounded-xl"
+          className="block text-center bg-vert text-white font-bold py-3 rounded-xl btn-press"
         >
           + Publier une demande
         </Link>

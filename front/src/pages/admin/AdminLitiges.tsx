@@ -53,7 +53,7 @@ export default function AdminLitiges() {
 
       <div className="flex flex-col gap-3">
         {litiges.map((p) => (
-          <div key={p.id} className="bg-white rounded-2xl p-4 shadow-sm">
+          <div key={p.id} className="bg-white rounded-2xl p-4 shadow-sm card-hover">
             <div className="flex items-center gap-2">
               <span className="font-semibold">Litige #P-{p.id}</span>
               <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Ouvert</span>
@@ -65,7 +65,7 @@ export default function AdminLitiges() {
               <button
                 onClick={() => trancher(p, 'versement')}
                 disabled={action === p.id}
-                className="flex-1 bg-vert text-white rounded-xl py-2 text-sm font-bold disabled:opacity-50"
+                className="flex-1 bg-vert text-white rounded-xl py-2 text-sm font-bold disabled:opacity-50 btn-press"
               >
                 Verser à l'intervenant
               </button>
