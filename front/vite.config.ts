@@ -19,6 +19,11 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Supprime les anciens caches Workbox à l'activation : évite qu'un
+      // index.html périmé référence des assets hashés supprimés au rebuild.
+      workbox: {
+        cleanupOutdatedCaches: true,
+      },
       manifest: {
         name: 'Relais Diaspora',
         short_name: 'Relais',
