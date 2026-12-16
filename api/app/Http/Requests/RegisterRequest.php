@@ -21,9 +21,9 @@ class RegisterRequest extends FormRequest
             'role' => ['sometimes', Rule::in(['client', 'intervenant'])],
             'consentement' => ['required', 'accepted'],
             'langue' => ['sometimes', 'string', 'max:5'],
-            'pays_id' => ['nullable', 'exists:pays,id'],
-            'ville_id' => ['nullable', 'exists:villes,id'],
-            'quartier_id' => ['nullable', 'exists:quartiers,id'],
+            'pays_nom' => ['nullable', 'string', 'max:100'],
+            'ville_nom' => ['nullable', 'string', 'max:100'],
+            'quartier_nom' => ['nullable', 'string', 'max:100'],
         ];
     }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import Layout from '../../components/Layout'
@@ -6,10 +6,9 @@ import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { ErreurApi } from '../../api/client'
 import { creerDemande } from '../../api/demandes'
 import type { TypeDemande, DetailsDemande, Demande } from '../../api/demandes'
-import { chargerLieux } from '../../api/locations'
-import type { Lieu } from '../../api/locations'
 import Icone from '../../components/Icone'
 import type { NomIcone } from '../../components/Icone'
+import { PAYS_VILLES } from '../../data/geo'
 
 const TYPES: { valeur: TypeDemande; label: string; icon: NomIcone }[] = [
   { valeur: 'course', label: 'Course', icon: 'course' },
@@ -30,49 +29,27 @@ export default function NouvelleDemande() {
   const [budget, setBudget] = useState('')
   const [delai, setDelai] = useState('')
   const [categorie, setCategorie] = useState('menage')
-  const [villes, setVilles] = useState<Lieu[]>([])
-  const [quartiers, setQuartiers] = useState<Lieu[]>([])
-  const [pays, setPays] = useState<Lieu[]>([])
-  const [villeId, setVilleId] = useState('')
-  const [quartierId, setQuartierId] = useState('')
-  const [paysId, setPaysId] = useState('')
+  const [paysNom, setPaysNom] = useState('')
+  const [ville, setVille] = useState('')
+  const [quartierNom, setQuartierNom] = useState('')
   const [erreur, setErreur] = useState('')
   const [chargement, setChargement] = useState(false)
 
-  // Cascade pays → villes → quartiers : reset dans les handlers, fetch dans les effets
-  function choisirPays(id: string) {
-    setPaysId(id)
-    setVilleId('')
-    setQuartierId('')
-    setVilles([])
-    setQuartiers([])
+  const villesDuPays = PAYS_VILLES.find(([nom]) => nom === paysNom)?.[1] ?? []
+
+  function choisirPays(nom: string) {
+    setPaysNom(nom)
+    setVille('')
   }
-
-  function choisirVille(id: string) {
-    setVilleId(id)
-    setQuartierId('')
-    setQuartiers([])
-  }
-
-  useEffect(() => {
-    chargerLieux('pays').then(setPays).catch(() => {})
-  }, [])
-
-  useEffect(() => {
-    if (!paysId) return
-    chargerLieux('ville', Number(paysId)).then(setVilles).catch(() => {})
-  }, [paysId])
-
-  useEffect(() => {
-    if (!villeId) return
-    chargerLieux('quartier', Number(villeId)).then(setQuartiers).catch(() => {})
-  }, [villeId])
 
   function details(): DetailsDemande {
+    const geo: DetailsDemande = {}
+    if (paysNom) geo.pays = paysNom
+    if (ville) geo.ville = ville
     if (type === 'service') {
-      return { categorie }
+      return { ...geo, categorie }
     }
-    return {}
+    return geo
   }
 
   async function envoyer(brouillon: boolean) {
@@ -86,7 +63,7 @@ export default function NouvelleDemande() {
         lieu: lieu.trim() || undefined,
         budget_plafond: budget ? Number(budget) : undefined,
         delai_souhaite: delai.trim() || undefined,
-        quartier_id: quartierId ? Number(quartierId) : undefined,
+        quartier_nom: quartierNom.trim() || undefined,
         details: details(),
         brouillon,
         publier: !brouillon,
@@ -210,43 +187,41 @@ export default function NouvelleDemande() {
           </label>
         )}
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1">
             <span className="text-sm font-semibold">Pays</span>
             <select
-              value={paysId}
+              value={paysNom}
               onChange={(e) => choisirPays(e.target.value)}
               className="bg-white rounded-xl px-3 py-3 border border-bordure text-sm"
             >
               <option value="">—</option>
-              {pays.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
+              {PAYS_VILLES.map(([nom]) => <option key={nom} value={nom}>{nom}</option>)}
             </select>
           </label>
           <label className="flex flex-col gap-1">
             <span className="text-sm font-semibold">Ville</span>
             <select
-              value={villeId}
-              onChange={(e) => choisirVille(e.target.value)}
+              value={ville}
+              onChange={(e) => setVille(e.target.value)}
               className="bg-white rounded-xl px-3 py-3 border border-bordure text-sm"
-              disabled={!paysId}
+              disabled={!paysNom}
             >
               <option value="">—</option>
-              {villes.map((v) => <option key={v.id} value={v.id}>{v.nom}</option>)}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="text-sm font-semibold">Quartier</span>
-            <select
-              value={quartierId}
-              onChange={(e) => setQuartierId(e.target.value)}
-              className="bg-white rounded-xl px-3 py-3 border border-bordure text-sm"
-              disabled={!villeId}
-            >
-              <option value="">—</option>
-              {quartiers.map((q) => <option key={q.id} value={q.id}>{q.nom}</option>)}
+              {villesDuPays.map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
           </label>
         </div>
+
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-semibold">Quartier</span>
+          <input
+            value={quartierNom}
+            onChange={(e) => setQuartierNom(e.target.value)}
+            placeholder="Quartier du lieu de la mission"
+            className="bg-white rounded-xl px-4 py-3 border border-bordure"
+          />
+        </label>
 
         {erreur && <p className="text-sm text-red-600">{erreur}</p>}
 

@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { register } from '../../api/auth'
 import { ErreurApi } from '../../api/client'
-import { chargerLieux } from '../../api/locations'
-import type { Lieu } from '../../api/locations'
+import { PAYS_VILLES } from '../../data/geo'
 
 function Inscription() {
   const [role, setRole] = useState<'client' | 'intervenant' | ''>('')
@@ -13,45 +12,19 @@ function Inscription() {
   const [motDePasse, setMotDePasse] = useState('')
   const [consentement, setConsentement] = useState(false)
 
-  const [pays, setPays] = useState<Lieu[]>([])
-  const [villes, setVilles] = useState<Lieu[]>([])
-  const [quartiers, setQuartiers] = useState<Lieu[]>([])
-  const [paysId, setPaysId] = useState('')
-  const [villeId, setVilleId] = useState('')
-  const [quartierId, setQuartierId] = useState('')
+  const [paysNom, setPaysNom] = useState('')
+  const [ville, setVille] = useState('')
+  const [quartierNom, setQuartierNom] = useState('')
 
   const [erreur, setErreur] = useState('')
   const [chargement, setChargement] = useState(false)
   const navigate = useNavigate()
 
-  useEffect(() => {
-    chargerLieux('pays')
-      .then(setPays)
-      .catch(() => setErreur('Impossible de charger les pays.'))
-  }, [])
+  const villesDuPays = PAYS_VILLES.find(([nom]) => nom === paysNom)?.[1] ?? []
 
   function choisirPays(valeur: string) {
-    setPaysId(valeur)
-    setVilleId('')
-    setQuartierId('')
-    setVilles([])
-    setQuartiers([])
-    if (valeur) {
-      chargerLieux('ville', Number(valeur))
-        .then(setVilles)
-        .catch(() => setErreur('Impossible de charger les villes.'))
-    }
-  }
-
-  function choisirVille(valeur: string) {
-    setVilleId(valeur)
-    setQuartierId('')
-    setQuartiers([])
-    if (valeur) {
-      chargerLieux('quartier', Number(valeur))
-        .then(setQuartiers)
-        .catch(() => setErreur('Impossible de charger les quartiers.'))
-    }
+    setPaysNom(valeur)
+    setVille('')
   }
 
   async function envoyer(event: FormEvent<HTMLFormElement>) {
@@ -74,9 +47,9 @@ function Inscription() {
         role,
         consentement,
         langue: 'fr',
-        pays_id: Number(paysId),
-        ville_id: Number(villeId),
-        quartier_id: Number(quartierId),
+        pays_nom: paysNom,
+        ville_nom: ville,
+        quartier_nom: quartierNom.trim() || undefined,
       })
       // Intervenant : verification OTP d'abord, puis attente de validation admin.
       // Client : compte valide immediatement.
@@ -152,13 +125,13 @@ function Inscription() {
             <label className="block text-sm font-medium mb-2">Pays</label>
             <select
               required
-              value={paysId}
+              value={paysNom}
               onChange={(e) => choisirPays(e.target.value)}
               className={classeChamp}
             >
               <option value="">Choisir un pays</option>
-              {pays.map((p) => (
-                <option key={p.id} value={p.id}>{p.nom}</option>
+              {PAYS_VILLES.map(([nom]) => (
+                <option key={nom} value={nom}>{nom}</option>
               ))}
             </select>
           </div>
@@ -167,32 +140,28 @@ function Inscription() {
             <label className="block text-sm font-medium mb-2">Ville</label>
             <select
               required
-              disabled={!paysId}
-              value={villeId}
-              onChange={(e) => choisirVille(e.target.value)}
+              disabled={!paysNom}
+              value={ville}
+              onChange={(e) => setVille(e.target.value)}
               className={classeChamp}
             >
               <option value="">Choisir une ville</option>
-              {villes.map((v) => (
-                <option key={v.id} value={v.id}>{v.nom}</option>
+              {villesDuPays.map((v) => (
+                <option key={v} value={v}>{v}</option>
               ))}
             </select>
           </div>
 
           <div>
             <label className="block text-sm font-medium mb-2">Quartier</label>
-            <select
+            <input
+              type="text"
               required
-              disabled={!villeId}
-              value={quartierId}
-              onChange={(e) => setQuartierId(e.target.value)}
+              value={quartierNom}
+              onChange={(e) => setQuartierNom(e.target.value)}
+              placeholder="Votre quartier"
               className={classeChamp}
-            >
-              <option value="">Choisir un quartier</option>
-              {quartiers.map((q) => (
-                <option key={q.id} value={q.id}>{q.nom}</option>
-              ))}
-            </select>
+            />
           </div>
 
           <label className="flex items-start gap-2 text-sm text-gray-600">
