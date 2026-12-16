@@ -29,6 +29,8 @@ export default function NouvelleDemande() {
   const [lieu, setLieu] = useState('')
   const [budget, setBudget] = useState('')
   const [delai, setDelai] = useState('')
+  const [dateSouhaitee, setDateSouhaitee] = useState('')
+  const [heureSouhaitee, setHeureSouhaitee] = useState('')
   const [categorie, setCategorie] = useState('menage')
   const [paysNom, setPaysNom] = useState('')
   const [ville, setVille] = useState('')
@@ -47,6 +49,7 @@ export default function NouvelleDemande() {
     const geo: DetailsDemande = {}
     if (paysNom) geo.pays = paysNom
     if (ville) geo.ville = ville
+    if (dateSouhaitee) geo.date_souhaitee = dateSouhaitee
     if (type === 'service') {
       return { ...geo, categorie }
     }
@@ -63,7 +66,15 @@ export default function NouvelleDemande() {
         description: description.trim() || undefined,
         lieu: lieu.trim() || undefined,
         budget_plafond: budget ? Number(budget) : undefined,
-        delai_souhaite: delai.trim() || undefined,
+        delai_souhaite:
+          [
+            delai.trim(),
+            dateSouhaitee
+              ? `prévue le ${dateSouhaitee.split('-').reverse().join('/')} ${heureSouhaitee ? `à ${heureSouhaitee}` : ''}`.trim()
+              : '',
+          ]
+            .filter(Boolean)
+            .join(' — ') || undefined,
         quartier_nom: quartierNom.trim() || undefined,
         details: details(),
         brouillon,
@@ -175,6 +186,27 @@ export default function NouvelleDemande() {
             className="bg-white rounded-xl px-4 py-3 border border-bordure"
           />
         </label>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-semibold">Date souhaitée</span>
+            <input
+              type="date"
+              value={dateSouhaitee}
+              onChange={(e) => setDateSouhaitee(e.target.value)}
+              className="bg-white rounded-xl px-4 py-3 border border-bordure"
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-semibold">Heure souhaitée</span>
+            <input
+              type="time"
+              value={heureSouhaitee}
+              onChange={(e) => setHeureSouhaitee(e.target.value)}
+              className="bg-white rounded-xl px-4 py-3 border border-bordure"
+            />
+          </label>
+        </div>
 
         {type === 'service' && (
           <label className="flex flex-col gap-1">

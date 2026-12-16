@@ -158,7 +158,9 @@ export default function DetailDemande() {
             <label className="flex flex-col gap-1">
               <span className="text-sm font-semibold">Prix (FCFA)</span>
               <input
-                required type="number" min="1" value={prix}
+                required type="number" min="1"
+                max={demande.budget_plafond ?? undefined}
+                value={prix}
                 onChange={(e) => setPrix(e.target.value)}
                 className="bg-beige rounded-xl px-3 py-2 border border-bordure"
               />
@@ -173,6 +175,11 @@ export default function DetailDemande() {
               />
             </label>
           </div>
+          {demande.budget_plafond && prix && Number(prix) > demande.budget_plafond && (
+            <p className="text-sm text-red-600">
+              Le prix ne peut pas dépasser le budget fixé par le client (≤ {fmtMontant(demande.budget_plafond)}).
+            </p>
+          )}
           <label className="flex flex-col gap-1">
             <span className="text-sm font-semibold">Message (optionnel)</span>
             <textarea
@@ -182,7 +189,8 @@ export default function DetailDemande() {
             />
           </label>
           <button
-            type="submit" disabled={envoi}
+            type="submit"
+            disabled={envoi || Boolean(demande.budget_plafond && prix && Number(prix) > demande.budget_plafond)}
             className="bg-vert text-white font-bold py-3 rounded-xl disabled:opacity-50 btn-press"
           >
             {envoi ? 'Envoi…' : "Envoyer l'offre"}
