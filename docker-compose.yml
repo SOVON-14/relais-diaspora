@@ -137,7 +137,10 @@ services:
       - ./infra/waf/modsecurity-crs/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:/opt/owasp-modsecurity-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
     networks: [edge]
     ports:
-      - "80:80"
+      # L'image owasp/modsecurity-crs ecoute sur 8080/8443 en interne
+      # (user non-priviliegié, pas de bind <1024).
+      - "80:8080"     # HTTP → WAF
+      - "443:8443"    # HTTPS → WAF (certificat auto-signe genere au boot)
     depends_on:
       - nginx
 
