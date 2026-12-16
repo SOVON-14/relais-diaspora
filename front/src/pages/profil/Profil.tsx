@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Layout from '../../components/Layout'
+import Icone from '../../components/Icone'
 import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { logout } from '../../api/auth'
 import { chargerDocuments, envoyerDocument } from '../../api/documents'
@@ -95,7 +96,7 @@ export default function Profil() {
 
       {['responsable', 'admin'].includes(utilisateur?.role ?? '') && (
         <Link to="/admin" className="block bg-vert text-white text-center font-bold py-3 rounded-2xl">
-          ⚙ Back-office
+          <span className="inline-flex items-center justify-center gap-2"><Icone nom="reglages" className="w-4 h-4" /> Back-office</span>
         </Link>
       )}
 

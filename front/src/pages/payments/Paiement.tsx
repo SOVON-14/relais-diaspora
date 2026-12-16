@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import { Badge } from '../../components/ui/Badge'
+import Icone from '../../components/Icone'
 import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { chargerMission } from '../../api/missions'
 import type { DetailMission } from '../../api/missions'
@@ -146,7 +147,7 @@ export default function Paiement() {
           onClick={() => setOuvertLitige(true)}
           className="bg-white border border-red-200 text-red-600 font-semibold py-3 rounded-2xl"
         >
-          ⚖ Ouvrir un litige
+          <span className="inline-flex items-center justify-center gap-2"><Icone nom="litige" className="w-4 h-4" /> Ouvrir un litige</span>
         </button>
       )}
 

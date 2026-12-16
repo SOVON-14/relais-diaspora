@@ -8,12 +8,14 @@ import { creerDemande } from '../../api/demandes'
 import type { TypeDemande, DetailsDemande, Demande } from '../../api/demandes'
 import { chargerLieux } from '../../api/locations'
 import type { Lieu } from '../../api/locations'
+import Icone from '../../components/Icone'
+import type { NomIcone } from '../../components/Icone'
 
-const TYPES: { valeur: TypeDemande; label: string; icon: string }[] = [
-  { valeur: 'course', label: 'Course', icon: '🛒' },
-  { valeur: 'service', label: 'Service', icon: '🧹' },
-  { valeur: 'maison', label: 'Maison vide', icon: '🏡' },
-  { valeur: 'construction', label: 'Construction', icon: '🏗' },
+const TYPES: { valeur: TypeDemande; label: string; icon: NomIcone }[] = [
+  { valeur: 'course', label: 'Course', icon: 'course' },
+  { valeur: 'service', label: 'Service', icon: 'service' },
+  { valeur: 'maison', label: 'Maison vide', icon: 'maison' },
+  { valeur: 'construction', label: 'Construction', icon: 'construction' },
 ]
 
 const CATEGORIES_SERVICE = ['menage', 'bricolage', 'informatique', 'garde_enfant', 'autre']
@@ -128,7 +130,7 @@ export default function NouvelleDemande() {
               type === t.valeur ? 'border-vert' : 'border-transparent'
             }`}
           >
-            <span className="text-2xl" aria-hidden="true">{t.icon}</span>
+            <Icone nom={t.icon} className="w-7 h-7 mx-auto text-vert" />
             <p className="text-sm font-semibold">{t.label}</p>
           </button>
         ))}

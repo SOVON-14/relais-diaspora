@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import { Badge } from '../../components/ui/Badge'
+import Icone from '../../components/Icone'
 import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { chargerMission, ajouterEtape, deposerCodeRemise, deposerAvis } from '../../api/missions'
 import type { DetailMission, TypeEtape } from '../../api/missions'
@@ -113,11 +114,11 @@ export default function DetailMission() {
           <Badge type="mission" valeur={mission.statut} />
         </div>
         <div className="flex gap-2 mt-4">
-          <Link to={`/missions/${mission.id}/chat`} className="flex-1 text-center bg-beige rounded-xl py-2 text-sm font-semibold">
-            💬 Chat
+          <Link to={`/missions/${mission.id}/chat`} className="flex-1 text-center bg-beige rounded-xl py-2 text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <Icone nom="chat" className="w-4 h-4" /> Chat
           </Link>
-          <Link to={`/missions/${mission.id}/appel`} className="flex-1 text-center bg-beige rounded-xl py-2 text-sm font-semibold">
-            📞 Appeler
+          <Link to={`/missions/${mission.id}/appel`} className="flex-1 text-center bg-beige rounded-xl py-2 text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <Icone nom="appel" className="w-4 h-4" /> Appeler
           </Link>
         </div>
       </div>
@@ -217,9 +218,10 @@ export default function DetailMission() {
               <button
                 key={n} type="button" role="radio" aria-checked={note === n}
                 onClick={() => setNote(n)}
+                aria-label={`${n} étoile${n > 1 ? 's' : ''}`}
                 className={n <= note ? 'text-dore' : 'text-gray-300'}
               >
-                ★
+                <Icone nom="etoile" plein className="w-6 h-6" />
               </button>
             ))}
           </div>
@@ -238,7 +240,11 @@ export default function DetailMission() {
       {review && (
         <section className="bg-white rounded-2xl p-4 shadow-sm">
           <h2 className="font-bold text-vert mb-1">Avis déposé</h2>
-          <p className="text-dore text-lg">{'★'.repeat(review.note)}</p>
+          <div className="flex gap-0.5 text-dore text-lg" aria-label={`Note : ${review.note} sur 5`}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Icone key={n} nom="etoile" plein className={`w-4 h-4 ${n <= review.note ? '' : 'text-gray-300'}`} />
+            ))}
+          </div>
           {review.commentaire && <p className="text-sm">{review.commentaire}</p>}
         </section>
       )}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Room, RoomEvent, Track } from 'livekit-client'
 import Layout from '../../components/Layout'
+import Icone from '../../components/Icone'
 import { jetonAppel } from '../../api/missions'
 import { ErreurApi } from '../../api/client'
 
@@ -82,8 +83,8 @@ export default function Appel() {
   return (
     <Layout>
       <div className="bg-vert text-white rounded-3xl p-8 flex flex-col items-center gap-6 min-h-[55vh] justify-center">
-        <div className="h-20 w-20 rounded-full bg-white/20 flex items-center justify-center text-4xl" aria-hidden="true">
-          📞
+        <div className="h-20 w-20 rounded-full bg-white/20 flex items-center justify-center text-white">
+          <Icone nom="appel" className="w-10 h-10" />
         </div>
         <div className="text-center">
           <p className="text-lg font-semibold">Appel mission #{id}</p>
@@ -108,7 +109,11 @@ export default function Appel() {
             onClick={basculerMicro}
             className={`flex-1 py-3 rounded-2xl font-semibold ${muet ? 'bg-gray-300' : 'bg-white border border-bordure'}`}
           >
-            {muet ? '🎙 Activer' : '🔇 Couper'}
+            {muet ? (
+              <span className="inline-flex items-center gap-2"><Icone nom="micro" className="w-4 h-4" /> Activer</span>
+            ) : (
+              <span className="inline-flex items-center gap-2"><Icone nom="micro-couper" className="w-4 h-4" /> Couper</span>
+            )}
           </button>
           <button onClick={raccrocher} className="flex-1 bg-red-600 text-white font-bold py-3 rounded-2xl">
             Raccrocher

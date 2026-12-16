@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useUtilisateur } from '../hooks/useUtilisateur'
+import Icone from './Icone'
+import type { NomIcone } from './Icone'
 
-const LIENS: { vers: string; label: string; icone: string; roles?: string[] }[] = [
-  { vers: '/', label: 'Accueil', icone: '⌂' },
-  { vers: '/missions', label: 'Missions', icone: '◈' },
-  { vers: '/demandes/nouvelle', label: 'Publier', icone: '＋', roles: ['client'] },
-  { vers: '/profil', label: 'Profil', icone: '◉' },
+const LIENS: { vers: string; label: string; icone: NomIcone; roles?: string[] }[] = [
+  { vers: '/', label: 'Accueil', icone: 'accueil' },
+  { vers: '/missions', label: 'Missions', icone: 'missions' },
+  { vers: '/demandes/nouvelle', label: 'Publier', icone: 'publier', roles: ['client'] },
+  { vers: '/profil', label: 'Profil', icone: 'profil' },
 ]
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -44,7 +46,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 }`
               }
             >
-              <span className="text-lg" aria-hidden="true">{l.icone}</span>
+              <Icone nom={l.icone} className="w-5 h-5" />
               {l.label}
             </NavLink>
           ))}
