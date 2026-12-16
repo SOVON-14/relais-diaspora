@@ -42,9 +42,9 @@ export type DonneesInscription = {
   role: 'client' | 'intervenant'
   consentement: boolean
   langue: string
-  pays_id: number
-  ville_id: number
-  quartier_id: number
+  pays_nom?: string
+  ville_nom?: string
+  quartier_nom?: string
 }
 
 export async function register(donnees: DonneesInscription): Promise<ReponseLogin> {

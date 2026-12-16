@@ -40,6 +40,7 @@ export type Demande = {
   statut: StatutDemande
   details: DetailsDemande | null
   quartier_id: number | null
+  quartier_nom: string | null
   client_id: number
   created_at: string
   adresse?: string | null
@@ -79,7 +80,7 @@ export type DonneesDemande = {
   lieu?: string
   budget_plafond?: number
   delai_souhaite?: string
-  quartier_id?: number
+  quartier_nom?: string
   details?: DetailsDemande
   brouillon?: boolean
   publier?: boolean
