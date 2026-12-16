@@ -1,24 +1,76 @@
 import { Link } from 'react-router-dom'
 import Icone from '../components/Icone'
 import type { NomIcone } from '../components/Icone'
+import Carrousel from '../components/Carrousel'
 
-const MISSIONS: { icon: NomIcone; titre: string; texte: string }[] = [
-  { icon: 'course', titre: 'Courses', texte: 'Courses, achats et livraisons pour vos proches.' },
-  { icon: 'service', titre: 'Services', texte: 'Ménage, bricolage, informatique, garde d’enfants.' },
-  { icon: 'maison', titre: 'Maison vide', texte: 'Surveillance et entretien de votre logement.' },
-  { icon: 'construction', titre: 'Construction', texte: 'Petits chantiers et travaux avec devis.' },
+const SLIDES: { icon: NomIcone; titre: string; texte: string; degrade: string; flottants: NomIcone[] }[] = [
+  {
+    icon: 'course',
+    titre: 'Courses & livraisons',
+    texte: 'Un proche à l’étranger a besoin d’courses ou d’un achat ? Un intervenant s’en charge localement.',
+    degrade: 'from-[#07513F] to-[#0E7A5F]',
+    flottants: ['course', 'envoyer', 'profil'],
+  },
+  {
+    icon: 'service',
+    titre: 'Services à la personne',
+    texte: 'Ménage, bricolage, informatique, garde d’enfants : des intervenants vérifiés près de chez vous.',
+    degrade: 'from-[#C9A24B] to-[#A87F2F]',
+    flottants: ['service', 'appel', 'etoile'],
+  },
+  {
+    icon: 'maison',
+    titre: 'Maison vide',
+    texte: 'Votre logement est inoccupé ? Faites-le surveiller et entretenir en votre absence.',
+    degrade: 'from-[#1F4E5F] to-[#2E7D8C]',
+    flottants: ['maison', 'cadenas', 'missions'],
+  },
+  {
+    icon: 'construction',
+    titre: 'Construction & travaux',
+    texte: 'Petits chantiers et travaux : décrivez le besoin, recevez des offres avec prix et délai.',
+    degrade: 'from-[#3E2E63] to-[#5B4690]',
+    flottants: ['construction', 'litige', 'envoyer'],
+  },
+]
+
+const CHIFFRES: { valeur: string; label: string }[] = [
+  { valeur: '4', label: 'types de demandes' },
+  { valeur: '195', label: 'pays couverts' },
+  { valeur: '100 %', label: 'coordonnées protégées' },
+  { valeur: '24/7', label: 'suivi de mission en temps réel' },
 ]
 
 const ETAPES: { titre: string; texte: string }[] = [
-  { titre: 'Publiez', texte: 'Décrivez votre besoin en quelques minutes.' },
-  { titre: 'Un intervenant accepte', texte: 'Vous choisissez parmi les offres reçues.' },
-  { titre: 'Suivez et payez', texte: 'Chat modéré, appel audio, paiement séquestré jusqu’à confirmation.' },
+  { titre: 'Publiez', texte: 'Décrivez votre besoin en quelques minutes : type, lieu, budget, délai.' },
+  { titre: 'Choisissez une offre', texte: 'Les intervenants intéressés proposent prix et délai. Vous acceptrez celle qui vous convient.' },
+  { titre: 'Suivez et payez', texte: 'Chat modéré, appel audio, paiement séquestré jusqu’à votre confirmation de réception.' },
+]
+
+const CONFIANCE: { icon: NomIcone; titre: string; texte: string }[] = [
+  { icon: 'cadenas', titre: 'Coordonnées protégées', texte: 'Les numéros et adresses sont masqués ; le chat est modéré automatiquement.' },
+  { icon: 'appel', titre: 'Appel audio intégré', texte: 'Joignez votre intervenant sans jamais échanger de numéro de téléphone.' },
+  { icon: 'litige', titre: 'Paiement séquestré', texte: 'L’argent est conservé puis versé à l’intervenant après votre confirmation.' },
+  { icon: 'profil', titre: 'Intervenants vérifiés', texte: 'Pièces justificatives contrôlées par un responsable avant activation du compte.' },
+]
+
+const TEMOIGNAGES: { nom: string; role: string; texte: string }[] = [
+  {
+    nom: 'Afi',
+    role: 'Cliente diaspora — Lomé',
+    texte: 'Je suis à Paris, ma mère est à Lomé. J’ai fait vérifier son toit et faire ses courses sans me déplacer. Le chat protégé me rassure.',
+  },
+  {
+    nom: 'Kossi',
+    role: 'Intervenant — Cotonou',
+    texte: 'Les missions sont claires, le paiement est garanti par la plateforme. Je sais exactement ce que j’ai à faire et quand je suis payé.',
+  },
 ]
 
 export default function Landing() {
   return (
     <div className="min-h-screen bg-beige">
-      <header className="bg-vert text-white px-4 py-3 flex items-center justify-between">
+      <header className="bg-vert text-white px-4 py-3 flex items-center justify-between sticky top-0 z-10">
         <span className="font-bold">Relais Diaspora</span>
         <nav className="flex gap-2">
           <Link
@@ -36,12 +88,15 @@ export default function Landing() {
         </nav>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-10 flex flex-col gap-12">
+      <main className="max-w-3xl mx-auto px-4 py-10 flex flex-col gap-14">
         <section className="text-center flex flex-col items-center gap-4">
-          <h1 className="text-3xl sm:text-4xl font-bold text-vert leading-tight">
+          <span className="bg-dore/15 text-dore text-xs font-bold px-3 py-1 rounded-full">
+            Diaspora & services de proximité
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-bold text-vert leading-tight">
             Restez proche de vos proches,<br />où que vous soyez
           </h1>
-          <p className="text-gray-600 max-w-xl">
+          <p className="text-gray-600 max-w-xl text-lg">
             Relais Diaspora met en relation les diasporas avec des intervenants de confiance
             pour leurs courses, services et tâches du quotidien.
           </p>
@@ -61,25 +116,94 @@ export default function Landing() {
           </div>
         </section>
 
+        <Carrousel>
+          {SLIDES.map((s) => (
+            <div
+              key={s.titre}
+              className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${s.degrade} text-white p-8 min-h-64 flex flex-col justify-end`}
+            >
+              <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10" aria-hidden="true" />
+              <div className="absolute top-8 right-16 opacity-30" aria-hidden="true">
+                <Icone nom={s.flottants[0]} className="w-10 h-10" />
+              </div>
+              <div className="absolute bottom-20 left-6 opacity-25" aria-hidden="true">
+                <Icone nom={s.flottants[1]} className="w-8 h-8" />
+              </div>
+              <div className="relative flex items-end gap-4">
+                <span className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                  <Icone nom={s.icon} className="w-9 h-9" />
+                </span>
+                <div>
+                  <p className="text-xl font-bold">{s.titre}</p>
+                  <p className="text-sm text-white/85 mt-1">{s.texte}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </Carrousel>
+
         <section>
-          <h2 className="text-xl font-bold text-vert text-center mb-6">Que puis-je demander ?</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {MISSIONS.map((m) => (
-              <div key={m.titre} className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-2">
-                <Icone nom={m.icon} className="w-7 h-7 text-vert" />
-                <p className="font-bold text-vert">{m.titre}</p>
-                <p className="text-sm text-gray-500">{m.texte}</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {CHIFFRES.map((c) => (
+              <div key={c.label} className="bg-white rounded-2xl p-4 text-center shadow-sm">
+                <p className="text-2xl font-bold text-vert">{c.valeur}</p>
+                <p className="text-xs text-gray-500 mt-1">{c.label}</p>
               </div>
             ))}
           </div>
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-vert text-center mb-6">Comment ça marche</h2>
+          <h2 className="text-2xl font-bold text-vert text-center mb-2">Deux façons de rejoindre</h2>
+          <p className="text-center text-gray-500 text-sm mb-6">
+            Que vous ayez besoin d’une aide ou que vous vouliez en offrir une, il y a une place pour vous.
+          </p>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="bg-white rounded-3xl p-6 shadow-sm flex flex-col gap-3">
+              <span className="w-12 h-12 rounded-2xl bg-vert/10 text-vert flex items-center justify-center">
+                <Icone nom="missions" className="w-6 h-6" />
+              </span>
+              <h3 className="font-bold text-vert text-lg">Je suis client diaspora</h3>
+              <ul className="text-sm text-gray-600 flex flex-col gap-1.5">
+                <li>• Publiez une demande en quelques minutes</li>
+                <li>• Recevez des offres avec prix et délai</li>
+                <li>• Suivez la mission en temps réel</li>
+                <li>• Payez sans jamais donner vos coordonnées</li>
+              </ul>
+              <Link
+                to="/inscription"
+                className="mt-auto bg-vert text-white text-center font-bold py-2.5 rounded-xl"
+              >
+                Créer un compte client
+              </Link>
+            </div>
+            <div className="bg-white rounded-3xl p-6 shadow-sm flex flex-col gap-3">
+              <span className="w-12 h-12 rounded-2xl bg-dore/15 text-dore flex items-center justify-center">
+                <Icone nom="service" className="w-6 h-6" />
+              </span>
+              <h3 className="font-bold text-vert text-lg">Je suis intervenant</h3>
+              <ul className="text-sm text-gray-600 flex flex-col gap-1.5">
+                <li>• Parcourez les demandes près de chez vous</li>
+                <li>• Proposez vos prix et délais</li>
+                <li>• Communiquez via un chat sécurisé</li>
+                <li>• Soyez payé après confirmation du client</li>
+              </ul>
+              <Link
+                to="/inscription"
+                className="mt-auto bg-dore text-white text-center font-bold py-2.5 rounded-xl"
+              >
+                Rejoindre comme intervenant
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-bold text-vert text-center mb-6">Comment ça marche</h2>
           <ol className="flex flex-col gap-3">
             {ETAPES.map((e, i) => (
               <li key={e.titre} className="bg-white rounded-2xl p-4 shadow-sm flex gap-4 items-start">
-                <span className="w-8 h-8 rounded-full bg-vert text-white font-bold flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-vert text-white font-bold flex items-center justify-center shrink-0">
                   {i + 1}
                 </span>
                 <div>
@@ -91,44 +215,73 @@ export default function Landing() {
           </ol>
         </section>
 
-        <section className="bg-vert text-white rounded-3xl p-6 flex flex-col gap-3">
-          <h2 className="text-lg font-bold">La confiance, au centre du dispositif</h2>
-          <ul className="flex flex-col gap-2 text-sm">
-            <li className="flex items-center gap-2">
-              <Icone nom="cadenas" className="w-4 h-4 shrink-0" />
-              Coordonnées jamais échangées — chat modéré automatiquement
-            </li>
-            <li className="flex items-center gap-2">
-              <Icone nom="appel" className="w-4 h-4 shrink-0" />
-              Appel audio intégré pour chaque mission
-            </li>
-            <li className="flex items-center gap-2">
-              <Icone nom="litige" className="w-4 h-4 shrink-0" />
-              Paiement séquestré, versé à l’intervenant après confirmation
-            </li>
-            <li className="flex items-center gap-2">
-              <Icone nom="profil" className="w-4 h-4 shrink-0" />
-              Intervenants vérifiés par un responsable avant activation
-            </li>
-          </ul>
+        <section>
+          <h2 className="text-2xl font-bold text-vert text-center mb-6">La confiance, au centre du dispositif</h2>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {CONFIANCE.map((c) => (
+              <div key={c.titre} className="bg-white rounded-2xl p-4 shadow-sm flex gap-3 items-start">
+                <span className="w-10 h-10 rounded-xl bg-vert/10 text-vert flex items-center justify-center shrink-0">
+                  <Icone nom={c.icon} className="w-5 h-5" />
+                </span>
+                <div>
+                  <p className="font-bold text-vert text-sm">{c.titre}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{c.texte}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
 
-        <section className="text-center flex flex-col gap-3 pb-6">
-          <h2 className="text-xl font-bold text-vert">Prêt à vous lancer ?</h2>
-          <p className="text-sm text-gray-500">
+        <section>
+          <h2 className="text-2xl font-bold text-vert text-center mb-6">Ils utilisent Relais Diaspora</h2>
+          <div className="flex flex-col gap-3">
+            {TEMOIGNAGES.map((t) => (
+              <figure key={t.nom} className="bg-white rounded-2xl p-5 shadow-sm">
+                <blockquote className="text-sm text-gray-600">« {t.texte} »</blockquote>
+                <figcaption className="mt-3 text-xs">
+                  <span className="font-bold text-vert">{t.nom}</span>
+                  <span className="text-gray-400"> — {t.role}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-vert text-white rounded-3xl p-8 text-center flex flex-col gap-3">
+          <h2 className="text-2xl font-bold">Prêt à vous lancer ?</h2>
+          <p className="text-white/80 text-sm">
             Client diaspora ou intervenant, créez votre compte en 2 minutes.
           </p>
-          <Link
-            to="/inscription"
-            className="bg-vert text-white font-bold py-3 rounded-2xl"
-          >
-            S’inscrire gratuitement
-          </Link>
+          <div className="flex gap-3 justify-center mt-2">
+            <Link
+              to="/inscription"
+              className="bg-white text-vert font-bold px-6 py-3 rounded-2xl"
+            >
+              S’inscrire gratuitement
+            </Link>
+            <Link
+              to="/connexion"
+              className="border border-white/40 text-white font-bold px-6 py-3 rounded-2xl"
+            >
+              Connexion
+            </Link>
+          </div>
         </section>
       </main>
 
-      <footer className="border-t border-bordure py-6 text-center text-xs text-gray-400">
-        Relais Diaspora — Les coordonnées sont protégées, les échanges sont tracés.
+      <footer className="border-t border-bordure py-8">
+        <div className="max-w-3xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-center sm:text-left">
+            <p className="font-bold text-vert">Relais Diaspora</p>
+            <p className="text-xs text-gray-400 mt-1">
+              Les coordonnées sont protégées, les échanges sont tracés.
+            </p>
+          </div>
+          <nav className="flex gap-4 text-xs text-gray-500">
+            <Link to="/connexion" className="hover:text-vert">Connexion</Link>
+            <Link to="/inscription" className="hover:text-vert">Inscription</Link>
+          </nav>
+        </div>
       </footer>
     </div>
   )
