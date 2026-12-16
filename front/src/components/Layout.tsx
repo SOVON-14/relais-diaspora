@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useUtilisateur } from '../hooks/useUtilisateur'
 
-const LIENS = [
+const LIENS: { vers: string; label: string; icone: string; roles?: string[] }[] = [
   { vers: '/', label: 'Accueil', icone: '⌂' },
   { vers: '/missions', label: 'Missions', icone: '◈' },
-  { vers: '/demandes/nouvelle', label: 'Publier', icone: '＋' },
+  { vers: '/demandes/nouvelle', label: 'Publier', icone: '＋', roles: ['client'] },
   { vers: '/profil', label: 'Profil', icone: '◉' },
 ]
 
@@ -33,7 +33,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-bordure">
         <div className="max-w-md mx-auto flex justify-around py-2">
-          {LIENS.map((l) => (
+          {LIENS.filter((l) => !l.roles || l.roles.includes(utilisateur.role)).map((l) => (
             <NavLink
               key={l.vers}
               to={l.vers}

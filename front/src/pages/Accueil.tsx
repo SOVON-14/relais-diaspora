@@ -77,12 +77,14 @@ export default function Accueil() {
 
       {erreur && <p className="text-sm text-red-600">{erreur}</p>}
 
-      <Link
-        to="/demandes/nouvelle"
-        className="block text-center bg-vert text-white font-bold py-3 rounded-xl"
-      >
-        + Publier une demande
-      </Link>
+      {utilisateur?.role === 'client' && (
+        <Link
+          to="/demandes/nouvelle"
+          className="block text-center bg-vert text-white font-bold py-3 rounded-xl"
+        >
+          + Publier une demande
+        </Link>
+      )}
 
       {missionsActives.length > 0 && (
         <section>
@@ -107,16 +109,18 @@ export default function Accueil() {
         </section>
       )}
 
-      <section>
-        <h2 className="font-bold text-vert mb-2">Mes demandes</h2>
-        {mesDemandes.length === 0 ? (
-          <p className="text-sm text-gray-400">Aucune demande pour le moment.</p>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {mesDemandes.map((d) => <CarteDemande key={d.id} demande={d} />)}
-          </div>
-        )}
-      </section>
+      {utilisateur?.role === 'client' && (
+        <section>
+          <h2 className="font-bold text-vert mb-2">Mes demandes</h2>
+          {mesDemandes.length === 0 ? (
+            <p className="text-sm text-gray-400">Aucune demande pour le moment.</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {mesDemandes.map((d) => <CarteDemande key={d.id} demande={d} />)}
+            </div>
+          )}
+        </section>
+      )}
 
       {explorer.length > 0 && (
         <section>

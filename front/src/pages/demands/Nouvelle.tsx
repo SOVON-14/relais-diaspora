@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import Layout from '../../components/Layout'
+import { useUtilisateur } from '../../hooks/useUtilisateur'
 import { ErreurApi } from '../../api/client'
 import { creerDemande } from '../../api/demandes'
 import type { TypeDemande, DetailsDemande, Demande } from '../../api/demandes'
@@ -19,6 +20,7 @@ const CATEGORIES_SERVICE = ['menage', 'bricolage', 'informatique', 'garde_enfant
 
 export default function NouvelleDemande() {
   const navigate = useNavigate()
+  const { utilisateur } = useUtilisateur()
   const [type, setType] = useState<TypeDemande>('service')
   const [titre, setTitre] = useState('')
   const [description, setDescription] = useState('')
@@ -103,6 +105,11 @@ export default function NouvelleDemande() {
   async function soumettre(event: FormEvent) {
     event.preventDefault()
     await envoyer(false)
+  }
+
+  // Seul le role client peut publier une demande (regle backend : 403 sinon).
+  if (utilisateur && utilisateur.role !== 'client') {
+    return <Navigate to="/" replace />
   }
 
   return (
