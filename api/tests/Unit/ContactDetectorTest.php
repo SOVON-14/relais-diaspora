@@ -48,3 +48,30 @@ it('ne flag pas 8 chiffres sans mot-cle', function () {
     $r = (new ContactDetector)->analyze('La commande 90123456 est prete, reference interne');
     expect($r['flagged'])->toBeFalse();
 });
+
+it('detecte un mobile francais 06 sans mot-cle', function () {
+    $r = (new ContactDetector)->analyze('contact moi 0697000000');
+    expect($r['flagged'])->toBeTrue()
+        ->and($r['masked'])->not->toContain('0697000000');
+});
+
+it('detecte un mobile francais 07 avec separateurs', function () {
+    $r = (new ContactDetector)->analyze('Mon numero c est le 07 12 34 56 78');
+    expect($r['flagged'])->toBeTrue();
+});
+
+it('detecte le prefixe 00228', function () {
+    $r = (new ContactDetector)->analyze('Appelle au 00228 90 12 34 56');
+    expect($r['flagged'])->toBeTrue()
+        ->and($r['masked'])->not->toContain('90 12 34 56');
+});
+
+it('detecte un numero long avec mot-cle dispo', function () {
+    $r = (new ContactDetector)->analyze('Je suis dispo au 912345678');
+    expect($r['flagged'])->toBeTrue();
+});
+
+it('ne flag pas un grand montant sans mot-cle', function () {
+    $r = (new ContactDetector)->analyze('Le montant total fait 150000000 FCFA');
+    expect($r['flagged'])->toBeFalse();
+});
