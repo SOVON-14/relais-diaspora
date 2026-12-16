@@ -3,7 +3,17 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Proxy /api et /app(s) (Reverb WS) vers nginx local — permet un seul tunnel
+// (ex. ngrok) pour servir front + API + websocket depuis le telephone.
+const proxyLocal = {
+  '/api': { target: 'http://localhost:8080', changeOrigin: true },
+  '/app': { target: 'http://localhost:8080', changeOrigin: true, ws: true },
+  '/apps': { target: 'http://localhost:8080', changeOrigin: true, ws: true },
+}
+
 export default defineConfig({
+  server: { proxy: proxyLocal },
+  preview: { proxy: proxyLocal },
   plugins: [
     react(),
     tailwindcss(),

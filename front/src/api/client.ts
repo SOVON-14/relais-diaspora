@@ -1,4 +1,5 @@
-export const API_URL: string = import.meta.env.VITE_API_URL
+export const API_URL: string =
+  import.meta.env.VITE_API_URL || `${location.origin}/api/v1`
 
 export class ErreurApi extends Error {
   statut: number
