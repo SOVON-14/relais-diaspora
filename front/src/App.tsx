@@ -3,7 +3,6 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Connexion from './pages/auth/Connexion'
 import Inscription from './pages/auth/Inscription'
 import VerificationOTP from './pages/auth/VerificationOTP'
-import BarreNavigation from './components/BarreNavigation'
 import Landing from './pages/Landing'
 import Accueil from './pages/Accueil'
 import NouvelleDemande from './pages/demands/Nouvelle'
@@ -22,8 +21,7 @@ const Appel = lazy(() => import('./pages/calls/Appel'))
 
 function App() {
   return (
-    <>
-      <Routes>
+    <Routes>
       <Route path="/connexion" element={<Connexion />} />
       <Route path="/inscription" element={<Inscription />} />
       <Route path="/verification-otp" element={<VerificationOTP />} />
@@ -45,9 +43,7 @@ function App() {
       <Route path="/admin/litiges" element={<AdminLitiges />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <BarreNavigation />
-    </>
+    </Routes>
   )
 }
 
