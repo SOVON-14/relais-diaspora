@@ -18,7 +18,8 @@ export function clientEcho(): Echo<'reverb'> | null {
   if (echo || !CLE) return echo
 
   const hote = import.meta.env.VITE_REVERB_HOST ?? location.hostname
-  const port = Number(import.meta.env.VITE_REVERB_PORT ?? 8080)
+  const https = location.protocol === 'https:'
+  const port = Number(import.meta.env.VITE_REVERB_PORT ?? (https ? 443 : 8080))
 
   echo = new Echo<'reverb'>({
     broadcaster: 'reverb',
@@ -26,7 +27,7 @@ export function clientEcho(): Echo<'reverb'> | null {
     wsHost: HOTES_REVERB.includes(hote) ? location.hostname : hote,
     wsPort: port,
     wssPort: port,
-    forceTLS: false,
+    forceTLS: https,
     enabledTransports: ['ws', 'wss'],
     authEndpoint: `${API_URL}/broadcasting/auth`,
     auth: {
