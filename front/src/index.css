@@ -7,6 +7,7 @@
   --color-texte: #1F2937;
   --color-dore: #C9A24B;
   --font-sans: 'DM Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
 }
 
 body {
@@ -15,6 +16,12 @@ body {
   color: var(--color-texte);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Titres en serif display, corps en DM Sans */
+h1,
+h2 {
+  font-family: var(--font-display);
 }
 
 :focus-visible {
