@@ -46,6 +46,7 @@ class RequestController extends Controller
     {
         $data = $request->validated();
         $data['description'] = $this->detecteur->analyze($data['description'])['masked'];
+        $data['lieu'] = $this->composerLieu($data);
 
         $model = RequestModel::create($data + [
             'client_id' => $request->user()->id,
@@ -73,6 +74,7 @@ class RequestController extends Controller
 
         $data = $request->validated();
         unset($data['brouillon'], $data['publier']);
+        $data['lieu'] = $this->composerLieu($data);
 
         if ($request->boolean('publier')) {
             $demande->update($data + ['statut' => 'publiee']);
@@ -91,6 +93,19 @@ class RequestController extends Controller
         $demande->delete();
 
         return response()->json(null, 204);
+    }
+
+    // La colonne `lieu` est NOT NULL : on la compose depuis quartier/ville/pays.
+    private function composerLieu(array $data): string
+    {
+        $details = $data['details'] ?? [];
+        $parties = array_filter([
+            $data['quartier_nom'] ?? null,
+            $details['ville'] ?? null,
+            $details['pays'] ?? null,
+        ]);
+
+        return $parties ? implode(', ', $parties) : 'À préciser';
     }
 
     private function authorizeView(RequestModel $demande, $user): void
