@@ -18,7 +18,7 @@ const TYPES: { valeur: TypeDemande; label: string; icon: NomIcone }[] = [
   { valeur: 'construction', label: 'Construction', icon: 'construction' },
 ]
 
-const CATEGORIES_SERVICE = ['menage', 'bricolage', 'informatique', 'garde_enfant', 'autre']
+const CATEGORIES_SERVICE = ['menage', 'bricolage', 'informatique', 'autre']
 
 export default function NouvelleDemande() {
   const navigate = useNavigate()
@@ -30,6 +30,11 @@ export default function NouvelleDemande() {
   const [dateSouhaitee, setDateSouhaitee] = useState('')
   const [heureSouhaitee, setHeureSouhaitee] = useState('')
   const [categorie, setCategorie] = useState('menage')
+  const [articles, setArticles] = useState<{ nom: string; quantite: string }[]>([{ nom: '', quantite: '1' }])
+  const [periodeDebut, setPeriodeDebut] = useState('')
+  const [periodeFin, setPeriodeFin] = useState('')
+  const [frequenceVisite, setFrequenceVisite] = useState('')
+  const [chantier, setChantier] = useState('')
   const [paysNom, setPaysNom] = useState('')
   const [ville, setVille] = useState('')
   const [quartierNom, setQuartierNom] = useState('')
@@ -48,13 +53,36 @@ export default function NouvelleDemande() {
     if (paysNom) geo.pays = paysNom
     if (ville) geo.ville = ville
     if (dateSouhaitee) geo.date_souhaitee = dateSouhaitee
+    if (type === 'course') {
+      return {
+        ...geo,
+        articles: articles
+          .filter((a) => a.nom.trim())
+          .map((a) => ({ nom: a.nom.trim(), quantite: Math.max(1, Number(a.quantite) || 1) })),
+      }
+    }
     if (type === 'service') {
       return { ...geo, categorie }
+    }
+    if (type === 'maison') {
+      return {
+        ...geo,
+        periode_debut: periodeDebut,
+        periode_fin: periodeFin,
+        frequence_visite: frequenceVisite.trim() || undefined,
+      }
+    }
+    if (type === 'construction') {
+      return { ...geo, chantier: chantier.trim() }
     }
     return geo
   }
 
   async function envoyer(brouillon: boolean) {
+    if (type === 'course' && !articles.some((a) => a.nom.trim())) {
+      setErreur('Ajoutez au moins un article à la course.')
+      return
+    }
     setErreur('')
     setChargement(true)
     try {
@@ -190,6 +218,87 @@ export default function NouvelleDemande() {
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
+          </label>
+        )}
+
+        {type === 'course' && (
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-semibold">Articles à acheter</span>
+            {articles.map((a, i) => (
+              <div key={i} className="grid grid-cols-[1fr_72px_36px] gap-2">
+                <input
+                  value={a.nom}
+                  onChange={(e) => setArticles(articles.map((x, j) => (j === i ? { ...x, nom: e.target.value } : x)))}
+                  placeholder="ex. Riz 25 kg"
+                  className="bg-white rounded-xl px-3 py-3 border border-bordure text-sm"
+                />
+                <input
+                  type="number" min="1" value={a.quantite}
+                  onChange={(e) => setArticles(articles.map((x, j) => (j === i ? { ...x, quantite: e.target.value } : x)))}
+                  placeholder="Qté"
+                  className="bg-white rounded-xl px-3 py-3 border border-bordure text-sm"
+                />
+                <button
+                  type="button"
+                  disabled={articles.length === 1}
+                  onClick={() => setArticles(articles.filter((_, j) => j !== i))}
+                  className="bg-white border border-bordure rounded-xl text-sm text-gray-500 disabled:opacity-30"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => setArticles([...articles, { nom: '', quantite: '1' }])}
+              className="self-start flex items-center gap-1 text-sm font-semibold text-vert"
+            >
+              <Icone nom="publier" className="w-4 h-4" /> Ajouter un article
+            </button>
+          </div>
+        )}
+
+        {type === 'maison' && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1">
+                <span className="text-sm font-semibold">Début de la période</span>
+                <input
+                  type="date" required value={periodeDebut}
+                  onChange={(e) => setPeriodeDebut(e.target.value)}
+                  className="bg-white rounded-xl px-4 py-3 border border-bordure"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-sm font-semibold">Fin de la période</span>
+                <input
+                  type="date" required min={periodeDebut} value={periodeFin}
+                  onChange={(e) => setPeriodeFin(e.target.value)}
+                  className="bg-white rounded-xl px-4 py-3 border border-bordure"
+                />
+              </label>
+            </div>
+            <label className="flex flex-col gap-1">
+              <span className="text-sm font-semibold">Fréquence de visite (optionnel)</span>
+              <input
+                value={frequenceVisite}
+                onChange={(e) => setFrequenceVisite(e.target.value)}
+                placeholder="ex. 2 fois par semaine"
+                className="bg-white rounded-xl px-4 py-3 border border-bordure"
+              />
+            </label>
+          </>
+        )}
+
+        {type === 'construction' && (
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-semibold">Chantier</span>
+            <input
+              required value={chantier}
+              onChange={(e) => setChantier(e.target.value)}
+              placeholder="ex. Construction d'une villa R+1"
+              className="bg-white rounded-xl px-4 py-3 border border-bordure"
+            />
           </label>
         )}
 
